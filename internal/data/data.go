@@ -46,16 +46,16 @@ var Packages = []Package{
 	{
 		Name: "morphology", About: "analysis and generation of word forms, spelling",
 		Source: "Apertium Kyrgyz, with words added by TEIT DEV", License: "GPL-3.0",
-		sha256: "f1ee7543d1892cf59e5d914b33db5f0aa83d9b5de5dc30346f345aca7591c6ba",
+		sha256: "902a492f3109492746262c900d253270c74639b577c947c1fd68e0882a3af9e4",
 		files:  []string{"analyser.att.gz", "generator.att.gz"},
-		sizes:  []int64{323514, 351357},
+		sizes:  []int64{323467, 351212},
 	},
 	{
 		Name: "dictionary", About: "dictionary with Russian and English translations",
 		Source: "Wiktionary, extracted by kaikki.org, and the Kyrgyz Wikipedia", License: "CC BY-SA 4.0",
-		sha256: "e1594c73b1becb7a3103dffc4b5f86888fea5a57e65775ddfce96e2ebe6adf8f",
+		sha256: "e426dff384b4bd3c664a905acd0e9cea60c01284b0635f99f8d741d2835f95c7",
 		files:  []string{"entries.jsonl.gz", "translations.jsonl.gz"},
-		sizes:  []int64{123529, 481601},
+		sizes:  []int64{123528, 481514},
 	},
 }
 
@@ -174,7 +174,7 @@ func (s *Store) Install(ctx context.Context, p Package, from string) error {
 	s.sweep()
 	// The folder name holds the checksum: a complete folder is the same package,
 	// perhaps installed by another client at this moment.
-	if err := os.Rename(tmp, s.path(p)); err == nil || s.Installed(p) {
+	if err := os.Rename(tmp, s.path(p)); err == nil || same(tmp, s.path(p)) {
 		return nil
 	}
 	if err := os.Rename(s.path(p), tmp+"-old"); err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -185,6 +185,22 @@ func (s *Store) Install(ctx context.Context, p Package, from string) error {
 		return err
 	}
 	return nil
+}
+
+// same reports whether both folders have the files of a, byte for byte.
+func same(a, b string) bool {
+	files, err := os.ReadDir(a)
+	if err != nil {
+		return false
+	}
+	for _, f := range files {
+		x, err1 := os.ReadFile(filepath.Join(a, f.Name()))
+		y, err2 := os.ReadFile(filepath.Join(b, f.Name()))
+		if err1 != nil || err2 != nil || !bytes.Equal(x, y) {
+			return false
+		}
+	}
+	return true
 }
 
 // sweep deletes what interrupted installations left behind.
@@ -289,6 +305,10 @@ func (s *Store) ready(name string) (Package, error) {
 func (s *Store) open(p Package, file string, read func(io.Reader) error) (err error) {
 	defer func() {
 		if err != nil {
+			if s.auto.repair(func() error { return s.Remove(p) }) {
+				err = NotInstalledError{p.Name, "the files were damaged and are being downloaded again, try again in a minute"}
+				return
+			}
 			err = fmt.Errorf("the data package is damaged, run: kyrgyz-mcp data remove %s, then: kyrgyz-mcp data install %s: %w", p.Name, p.Name, err)
 		}
 	}()

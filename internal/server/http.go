@@ -1,9 +1,10 @@
 package server
 
 import (
-	"bufio"
+	"bytes"
 	"crypto/sha256"
 	"crypto/subtle"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -17,6 +18,8 @@ import (
 	"golang.org/x/time/rate"
 )
 
+const maxBody = 1 << 20
+
 // HTTPConfig configures the HTTP mode.
 type HTTPConfig struct {
 	Token     string // if set, /mcp needs "Authorization: Bearer <token>"
@@ -27,9 +30,14 @@ type HTTPConfig struct {
 func Handler(s *mcp.Server, c HTTPConfig) http.Handler {
 	var h http.Handler = mcp.NewStreamableHTTPHandler(
 		func(*http.Request) *mcp.Server { return s },
-		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, MaxRequestBodyBytes: 1 << 20})
+		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, MaxRequestBodyBytes: maxBody})
 	h = http.NewCrossOriginProtection().Handler(h)
-	h = noBatch(atMost(4*runtime.GOMAXPROCS(0), h))
+	slots := 4 * runtime.GOMAXPROCS(0)
+	h = atMost(slots, h)
+	if c.PerMinute > 0 { // behind a proxy, with no limit, all clients share an address
+		h = (&crowd{most: max(1, slots/4), open: map[string]*turn{}}).wrap(h)
+	}
+	h = readBody(h)
 	limit := func(h http.Handler) http.Handler {
 		if c.PerMinute <= 0 {
 			return h
@@ -70,31 +78,65 @@ func atMost(n int, next http.Handler) http.Handler {
 	})
 }
 
-// noBatch refuses JSON-RPC batches: they are gone from the protocol since
+// crowd lets one address use only a part of the slots.
+type crowd struct {
+	most int
+	mu   sync.Mutex
+	open map[string]*turn
+}
+
+type turn struct {
+	free  chan struct{}
+	users int
+}
+
+func (c *crowd) wrap(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		key := address(r)
+		c.mu.Lock()
+		t := c.open[key]
+		if t == nil {
+			t = &turn{free: make(chan struct{}, c.most)}
+			c.open[key] = t
+		}
+		t.users++
+		c.mu.Unlock()
+		defer func() {
+			c.mu.Lock()
+			defer c.mu.Unlock()
+			if t.users--; t.users == 0 {
+				delete(c.open, key)
+			}
+		}()
+		select {
+		case t.free <- struct{}{}:
+			defer func() { <-t.free }()
+			next.ServeHTTP(w, r)
+		case <-r.Context().Done():
+		}
+	})
+}
+
+// readBody takes the whole request before it gets a slot, so that slow clients
+// hold none. It refuses JSON-RPC batches: they are gone from the protocol since
 // 2025-06-18, and one batch would pass the rate limit as one request.
-func noBatch(next http.Handler) http.Handler {
+func readBody(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost {
-			body := bufio.NewReader(r.Body)
-			for {
-				b, err := body.ReadByte()
-				if err != nil {
-					break
+			body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
+			if err != nil {
+				code := http.StatusBadRequest
+				if tooLarge := (*http.MaxBytesError)(nil); errors.As(err, &tooLarge) {
+					code = http.StatusRequestEntityTooLarge
 				}
-				if strings.IndexByte(" \t\r\n", b) >= 0 {
-					continue
-				}
-				if b == '[' {
-					http.Error(w, "batches are not supported", http.StatusBadRequest)
-					return
-				}
-				_ = body.UnreadByte()
-				break
+				http.Error(w, "the request could not be read: "+err.Error(), code)
+				return
 			}
-			r.Body = struct {
-				io.Reader
-				io.Closer
-			}{body, r.Body}
+			if bytes.HasPrefix(bytes.TrimLeft(body, " \t\r\n"), []byte("[")) {
+				http.Error(w, "batches are not supported", http.StatusBadRequest)
+				return
+			}
+			r.Body = io.NopCloser(bytes.NewReader(body))
 		}
 		next.ServeHTTP(w, r)
 	})
@@ -150,20 +192,24 @@ func (l *limiter) allow(ip string, now time.Time) bool {
 	return v.bucket.AllowN(now, 1)
 }
 
+// address identifies a client. One IPv6 client has a whole /64 of addresses.
+func address(r *http.Request) string {
+	ip, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		ip = r.RemoteAddr
+	}
+	if a, err := netip.ParseAddr(ip); err == nil && a.Unmap().Is6() {
+		if p, err := a.WithZone("").Prefix(64); err == nil {
+			return p.String()
+		}
+	}
+	return ip
+}
+
 // The peer address is used as is: X-Forwarded-For can be forged by a client.
 func (l *limiter) wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ip, _, err := net.SplitHostPort(r.RemoteAddr)
-		if err != nil {
-			ip = r.RemoteAddr
-		}
-		// One IPv6 client has a whole /64 of addresses.
-		if a, err := netip.ParseAddr(ip); err == nil && a.Unmap().Is6() {
-			if p, err := a.WithZone("").Prefix(64); err == nil {
-				ip = p.String()
-			}
-		}
-		if !l.allow(ip, time.Now()) {
+		if !l.allow(address(r), time.Now()) {
 			w.Header().Set("Retry-After", "60")
 			http.Error(w, "too many requests", http.StatusTooManyRequests)
 			return

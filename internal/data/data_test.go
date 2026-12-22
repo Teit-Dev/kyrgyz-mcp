@@ -58,14 +58,20 @@ func TestDamagedPackageIsReplaced(t *testing.T) {
 	if err := s.Install(t.Context(), p, from); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(s.path(p), "a.gz"), nil, 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if s.Installed(p) {
-		t.Fatal("a damaged package counts as installed")
-	}
-	if err := s.Install(t.Context(), p, from); err != nil || !s.Installed(p) {
-		t.Errorf("not repaired: %v", err)
+	for _, bad := range []string{"", "y"} { // the second one has the right size
+		file := filepath.Join(s.path(p), "a.gz")
+		if err := os.WriteFile(file, []byte(bad), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if bad == "" && s.Installed(p) {
+			t.Fatal("a damaged package counts as installed")
+		}
+		if err := s.Install(t.Context(), p, from); err != nil || !s.Installed(p) {
+			t.Errorf("not repaired: %v", err)
+		}
+		if b, _ := os.ReadFile(file); string(b) != "x" {
+			t.Errorf("still damaged: %q", b)
+		}
 	}
 	if left, _ := filepath.Glob(filepath.Join(s.Dir, ".install-*")); len(left) != 0 {
 		t.Errorf("files left behind: %v", left)

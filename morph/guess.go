@@ -25,7 +25,7 @@ const (
 // vowel harmony, without possessive endings. The rules are regular, but
 // borrowed words have exceptions, so the result must be shown as a guess. It
 // returns false where the rules give no sure answer: abbreviations, ц, ь after
-// a back vowel, borrowed words such as факт, words without a vowel.
+// a back vowel, borrowed words such as факт, possessive forms, words without a vowel.
 func GuessNoun(lemma, number, grammaticalCase string) (Form, bool) {
 	low := strings.ToLower(lemma)
 	stem := lemma
@@ -35,14 +35,14 @@ func GuessNoun(lemma, number, grammaticalCase string) (Form, bool) {
 			return Form{}, false
 		}
 	}
-	for _, end := range []string{"кт", "кс", "ск"} { // факт, фактынын
+	for _, end := range []string{"кт", "кс", "ск", "сы", "си", "су", "сү"} { // факт: фактынын; сүрөсү: сүрөсүнө
 		if strings.HasSuffix(low, end) {
 			return Form{}, false
 		}
 	}
 	last, _ := utf8.DecodeLastRuneInString(low)
 	at := strings.LastIndexAny(low, "аеёиоөуүыэюя")
-	if at < 0 || abbreviation(lemma) || strings.Contains(low, " ") {
+	if at < 0 || IsAbbreviation(lemma) || strings.Contains(low, " ") {
 		return Form{}, false
 	}
 	v, _ := utf8.DecodeRuneInString(low[at:])

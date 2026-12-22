@@ -6,10 +6,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -211,6 +213,25 @@ func TestLimits(t *testing.T) {
 	post(h, "[2001:db8::2]:1", "Bearer secret", ping)
 	if got := post(h, "[2001:db8::3]:1", "Bearer secret", ping); got != http.StatusTooManyRequests {
 		t.Errorf("one IPv6 network has many limits: %d", got)
+	}
+}
+
+// Clients that send nothing after the headers must not take the slots.
+func TestSlowClients(t *testing.T) {
+	ts := httptest.NewServer(Handler(New(Config{}), HTTPConfig{PerMinute: 1000}))
+	defer ts.Close()
+	for range 100 {
+		c, err := net.Dial("tcp", ts.Listener.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		fmt.Fprint(c, "POST /mcp HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: 1000\r\n\r\n{")
+	}
+	cs := connect(t, &mcp.StreamableClientTransport{Endpoint: ts.URL + "/mcp"})
+	start := time.Now()
+	if out, _ := call(t, cs, "ky_number_to_words", args{"number": "7"}); out["text"] != "жети" || time.Since(start) > 3*time.Second {
+		t.Errorf("got %v after %v", out, time.Since(start))
 	}
 }
 

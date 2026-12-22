@@ -94,7 +94,7 @@ func (m *Morphology) Noun(lemma, number, possessor, grammaticalCase string) (For
 	if len(stems) == 0 {
 		return Form{}, ErrUnknown
 	}
-	abbr := abbreviation(lemma)
+	abbr := IsAbbreviation(lemma)
 	out := Form{Number: number, Case: grammaticalCase, Possessor: possessor}
 	for _, stem := range stems {
 		forms := m.generate(stem + plural + pt + ct)
@@ -119,9 +119,9 @@ func (m *Morphology) Noun(lemma, number, possessor, grammaticalCase string) (For
 	return Form{}, fmt.Errorf("%q: %w", lemma, ErrNoForm)
 }
 
-// abbreviation reports whether the word is written in capitals only: БУУ is
+// IsAbbreviation reports whether the word is written in capitals only: БУУ is
 // not буу, "steam".
-func abbreviation(w string) bool {
+func IsAbbreviation(w string) bool {
 	return utf8.RuneCountInString(w) > 1 && w == strings.ToUpper(w) && w != strings.ToLower(w)
 }
 
@@ -222,8 +222,16 @@ func (m *Morphology) Verb(lemma, tense, person string, negative bool) (Form, err
 			// кеңей- keeps its й: кеңейет, as көбөйөт; кеңеет is met too.
 			if base, _ := splitTags(stem); strings.HasSuffix(base, "ей") {
 				short := strings.TrimSuffix(base, "й") + "е"
-				if rest, ok := strings.CutPrefix(forms[0], short); ok {
-					forms = appendNew([]string{base + "е" + rest}, forms...)
+				var full []string
+				for _, f := range forms {
+					if rest, ok := strings.CutPrefix(f, short); ok {
+						full = append(full, base+"е"+rest)
+					}
+				}
+				if len(full) > 0 && strings.HasPrefix(forms[0], short) {
+					forms = append(full, forms...)
+				} else if len(full) > 0 {
+					forms = append(append(forms[:1:1], full...), forms[1:]...)
 				}
 			}
 			out.Form, out.Variants = forms[0], forms[1:]

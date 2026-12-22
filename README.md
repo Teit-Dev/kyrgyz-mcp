@@ -119,7 +119,7 @@ Measured on 22 December 2026 with this version of the code and data (`internal/q
 | One random typo in a word: the first suggestion is right / among five | 83.9% / 95.4% |
 | Words of edited texts wrongly or rightly reported as errors (TueCL / KTMU) | 0.6% / 0.4% |
 
-Typos were made artificially in frequent words. Typos that turn a word into another real word (4–8%) are not counted; of these only the common ones with ө, ү, ң are pointed out, such as учун for үчүн.
+Typos were made artificially in frequent words. Typos that turn a word into another real word (5–8%) are not counted; of these only the common ones with ө, ү, ң are pointed out, such as учун for үчүн.
 
 ## Go packages
 

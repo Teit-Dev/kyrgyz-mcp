@@ -69,7 +69,7 @@ const (
 	// Longer words get no suggestions, and one text gets suggestions for so many
 	// different words: the search is the only slow part.
 	maxLength    = 25
-	maxSuggested = 300
+	maxSuggested = 150
 	contextRank  = 1000 // more frequent words are never in doubt
 	contextTimes = 6    // how much more frequent the other word must be
 )

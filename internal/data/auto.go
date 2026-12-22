@@ -62,3 +62,15 @@ func (a *auto) state() string {
 	}
 	return "the download failed; check the internet connection and try again in a minute"
 }
+
+// repair removes a damaged package and downloads it again, if the automatic
+// installation is on.
+func (a *auto) repair(remove func() error) bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.run == nil || a.running || remove() != nil {
+		return false
+	}
+	a.start()
+	return true
+}

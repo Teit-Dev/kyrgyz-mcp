@@ -160,3 +160,26 @@ func TestPrompts(t *testing.T) {
 		t.Error("want an error for missing arguments")
 	}
 }
+
+func TestInflectNamesAndPhrases(t *testing.T) {
+	cs := inMemory(t, Config{Data: withData(t)})
+	for lemma, want := range map[string]string{
+		"Садыр Жапаров": "Садыр Жапаровго", "Бишкек шаары": "Бишкек шаарына", "Кыргыз тили": "Кыргыз тилине",
+		"шаары": "шаарына", "Асель": "Аселге", "Турсун": "Турсунга", "Жылдыз": "Жылдызга", "Улан": "Уланга",
+		"ал": "ага", "баары": "баарына", "КР": "КРга", "договор": "договорго", "спектакль": "спектаклге",
+	} {
+		out, r := call(t, cs, "ky_inflect", args{"lemma": lemma, "case": "dative"})
+		if got := first(out["forms"])["form"]; got != want {
+			t.Errorf("%s: got %v, want %s (%v)", lemma, got, want, r.Content[0].(*mcp.TextContent).Text)
+		}
+	}
+	for _, lemma := range []string{"ЖЧК", "БУУ", "шкщдук", "сүрөсү", "китептер"} {
+		if out, r := call(t, cs, "ky_inflect", args{"lemma": lemma, "case": "dative"}); !r.IsError {
+			t.Errorf("%s: want an error, got %v", lemma, out)
+		}
+	}
+	out, _ := call(t, cs, "ky_inflect", args{"lemma": "Бишкек шаары"})
+	if forms, _ := out["forms"].([]any); len(forms) != 6 || out["lemma"] != "Бишкек шаары" {
+		t.Errorf("table: %v", out)
+	}
+}

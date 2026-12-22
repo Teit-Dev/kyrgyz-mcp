@@ -63,19 +63,19 @@ var units = map[Scheme][]unit{
 var foreign = map[Scheme][]unit{
 	BGN: {
 		{"zh", "ж", nil}, {"ç", "ч", nil}, {"ş", "ш", nil}, {"ñ", "ң", nil}, {"ı", "ы", nil},
-		{"h", "х", nil}, {"q", "к", nil}, {"w", "в", nil},
+		{"h", "х", nil}, {"q", "к", nil}, {"w", "в", nil}, {"ğ", "г", nil},
 	},
 	Turkic: {
-		{"shch", "шч", nil}, {"sh", "ш", nil}, {"ch", "ч", nil}, {"zh", "ж", nil}, {"kh", "х", nil},
-		{"j", "ж", nil}, {"q", "к", nil}, {"w", "в", nil},
+		{"shch", "шч", nil}, {"sh", "ш", []string{"сх"}}, {"ch", "ч", nil}, {"zh", "ж", nil}, {"kh", "х", nil},
+		{"ğ", "г", nil}, {"j", "ж", nil}, {"q", "к", nil}, {"w", "в", nil},
 	},
 }
 
 var (
 	// The end of forms such as айтса, кетсең, уятсыз: тс there is not ц.
 	conditional = regexp.MustCompile(`^ts(([aeoö])(m|k|(ñ|ng)([aeoö]r|[yıi]z)?|(ch|ç)[yıi])?|[yıiuü]z)$`)
-	// The end of алганга, көргөнгө: нг there is not ң.
-	participle = regexp.MustCompile(`[gk][aeoö]ng[aeoö]$`)
+	// The end of алганга, заманга: the dative after н is far more frequent than ң.
+	dative = regexp.MustCompile(`^[aeiouyöüı]ng[aeoö]$`)
 )
 
 var single = map[rune]rune{
@@ -103,11 +103,19 @@ func ToCyrillic(text string, s Scheme) (Reverse, error) {
 		low[i] = lower(r, s)
 	}
 
+	// The marks of Turkic show that sh there is сх: схема, not шема.
+	marked := s == Turkic && strings.ContainsAny(string(low), "şçñı")
+
 	var res Reverse
 	var out []rune
 	emit := func(at, n int, cyr string, alt []string) {
 		if unicode.IsUpper(src[at]) {
-			cyr = strings.ToUpper(cyr)
+			r, z := utf8.DecodeRuneInString(cyr)
+			rest := cyr[z:]
+			if unicode.IsUpper(src[at+n-1]) && (n > 1 || at+1 < len(src) && unicode.IsUpper(src[at+1])) {
+				rest = strings.ToUpper(rest)
+			}
+			cyr = string(unicode.ToUpper(r)) + rest
 		}
 		if len(alt) > 0 {
 			res.Ambiguities = append(res.Ambiguities, Ambiguity{string(src[at : at+n]), at, cyr, alt})
@@ -125,9 +133,9 @@ next:
 		}
 		for _, u := range foreign[s] {
 			// Turkic sh is ş in another scheme; BGN has its own sh.
-			if n, ok := starts(u.latin); ok {
+			if n, ok := starts(u.latin); ok && !(marked && n > 1) {
 				res.Foreign++
-				emit(i, n, u.cyr, nil)
+				emit(i, n, u.cyr, u.alt)
 				i += n
 				continue next
 			}
@@ -144,11 +152,13 @@ next:
 			switch {
 			case u.latin == "ts" && !start && conditional.MatchString(string(low[i:end])) && low[i-1] != 'i':
 				emit(i, n, "тс", []string{"ц"}) // айтса, but таблица
-			case u.latin == "ng" && i+n+1 == end && i > 1 && participle.MatchString(string(low[i-2:end])):
+			case u.latin == "ng" && i+n+1 == end && !start && dative.MatchString(string(low[i-1:end])) && string(low[max(0, i-2):i]) != "je":
 				emit(i, n, "нг", []string{"ң"}) // алганга
 			case u.latin == "ng" && end-i > 3 && strings.ContainsRune("aeoö", low[i+2]) && low[i+3] == 'n':
 				emit(i, n, "нг", []string{"ң"}) // алынган
-			case s == Turkic && u.latin == "y" && !start && !afterVowel && !(end-i > 1 && strings.ContainsRune("aeıioöuü", low[i+1])):
+			case start && u.cyr == "шч":
+				emit(i, n, "щ", []string{"шч"}) // Щербаков
+			case s == Turkic && u.latin == "y" && !afterVowel && !(end-i > 1 && strings.ContainsRune("aeıioöuü", low[i+1])):
 				res.Foreign++
 				emit(i, n, "ы", nil) // Kyrgyzstan is not Turkic: й needs a vowel beside it
 			default:
