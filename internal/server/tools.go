@@ -2,6 +2,8 @@ package server
 
 import (
 	"errors"
+	"maps"
+	"slices"
 	"strconv"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -37,7 +39,8 @@ type translitOut struct {
 }
 
 type normalizeIn struct {
-	Text string `json:"text" jsonschema:"text to clean"`
+	Text           string `json:"text" jsonschema:"text to clean"`
+	RestoreLetters bool   `json:"restore_letters,omitempty" jsonschema:"also put ө, ү, ң back where о, у, н were typed, only when one spelling is clearly right: онугуу becomes өнүгүү"`
 }
 
 type normalizeOut struct {
@@ -89,11 +92,27 @@ func addTools(s *mcp.Server, c Config) {
 		func(in translitIn) string { return in.Text }, transliterate)
 
 	add(s, c, "ky_normalize", "Clean Kyrgyz text",
-		"Fix Unicode form, Latin letters inside Cyrillic words, wrong variants of ө, ү, ң, invisible characters, apostrophes and spaces. Does not correct spelling.",
+		"Fix Unicode form, Latin letters inside Cyrillic words, wrong variants of ө, ү, ң, invisible characters, apostrophes and spaces. For other mistakes use ky_spellcheck.",
 		nil, func(in normalizeIn) string { return in.Text },
 		func(in normalizeIn) (normalizeOut, error) {
 			r := normalize.Text(in.Text)
-			return normalizeOut{r.Text, r.Text != in.Text, r.Changes, own("normalization rules")}, nil
+			out := normalizeOut{Text: r.Text, Changes: r.Changes, Source: own("normalization rules")}
+			if in.RestoreLetters {
+				text, changed, err := language{c.Data}.restore(r.Text)
+				if err != nil {
+					return normalizeOut{}, err
+				}
+				out.Text = text
+				for _, w := range slices.Sorted(maps.Keys(changed)) {
+					out.Changes = append(out.Changes, normalize.Change{Rule: "restored_letter", Before: w, After: changed[w], Count: 1})
+				}
+				if len(changed) > 0 {
+					out.Source.Name += " and " + packageSource("morphology").Name
+					out.Source.License += " and " + packageSource("morphology").License
+				}
+			}
+			out.Changed = out.Text != in.Text
+			return out, nil
 		})
 
 	add(s, c, "ky_number_to_words", "Number to Kyrgyz words",

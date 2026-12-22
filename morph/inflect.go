@@ -1,0 +1,293 @@
+package morph
+
+import (
+	"errors"
+	"fmt"
+	"sort"
+	"strings"
+)
+
+// ErrUnknown is returned for a word that is not in the data.
+var ErrUnknown = errors.New("the word is not in the morphology data, no form was generated")
+
+// Form is a generated word form.
+type Form struct {
+	Number    string   `json:"number,omitempty"`
+	Case      string   `json:"case,omitempty"`
+	Person    string   `json:"person,omitempty"`
+	Tense     string   `json:"tense,omitempty"`
+	Possessor string   `json:"possessor,omitempty"`
+	Negative  bool     `json:"negative,omitempty"`
+	Form      string   `json:"form"`
+	Variants  []string `json:"variants,omitempty" jsonschema:"other correct forms with the same meaning"`
+}
+
+// Cases lists the six cases in the usual order.
+var Cases = []string{"nominative", "genitive", "dative", "accusative", "locative", "ablative"}
+
+// Persons lists the person values of verbs. A p at the end means polite.
+var Persons = []string{"1sg", "2sg", "2sgp", "3sg", "1pl", "2pl", "2plp", "3pl"}
+
+// Tenses lists the tense values that Verb accepts.
+var Tenses = []string{"present", "past_definite", "past", "past_habitual", "past_evidential", "future", "conditional", "imperative"}
+
+// Possessors lists the possessor values that Noun accepts.
+var Possessors = []string{"1sg", "2sg", "2sgp", "3", "1pl", "2pl", "2plp"}
+
+var caseTags = map[string]string{
+	"nominative": "<nom>", "genitive": "<gen>", "dative": "<dat>",
+	"accusative": "<acc>", "locative": "<loc>", "ablative": "<abl>",
+}
+
+var possessorTags = map[string]string{
+	"": "", "1sg": "<px1sg>", "2sg": "<px2sg>", "2sgp": "<px2sg><frm>", "3": "<px3sp>",
+	"1pl": "<px1pl>", "2pl": "<px2pl>", "2plp": "<px2pl><frm>",
+}
+
+var personTags = map[string]string{
+	"1sg": "<p1><sg>", "2sg": "<p2><sg>", "2sgp": "<p2><frm><sg>", "3sg": "<p3><sg>",
+	"1pl": "<p1><pl>", "2pl": "<p2><pl>", "2plp": "<p2><frm><pl>", "3pl": "<p3><pl>",
+}
+
+var tenseTags = map[string]string{
+	"present": "<aor>", "past_definite": "<ifi>", "past": "<past>", "past_habitual": "<pih>",
+	"past_evidential": "<ifi><evid>", "future": "<fut>", "conditional": "<gna_cond>",
+}
+
+// Noun generates one form of a noun, name, pronoun, adjective or numeral.
+// number is "singular" or "plural"; possessor may be empty.
+func (m *Morphology) Noun(lemma, number, possessor, grammaticalCase string) (Form, error) {
+	ct, ok := caseTags[grammaticalCase]
+	if !ok {
+		return Form{}, fmt.Errorf("unknown case %q", grammaticalCase)
+	}
+	pt, ok := possessorTags[possessor]
+	if !ok {
+		return Form{}, fmt.Errorf("unknown possessor %q", possessor)
+	}
+	plural := ""
+	switch number {
+	case "singular":
+	case "plural":
+		plural = "<pl>"
+	default:
+		return Form{}, fmt.Errorf("unknown number %q", number)
+	}
+	stems := m.nominalStems(lemma)
+	if len(stems) == 0 {
+		return Form{}, ErrUnknown
+	}
+	out := Form{Number: number, Case: grammaticalCase, Possessor: possessor}
+	for _, stem := range stems {
+		forms := m.generate(stem + plural + pt + ct)
+		if len(forms) == 0 {
+			continue
+		}
+		if grammaticalCase == "ablative" && possessor != "" {
+			forms = m.fullAblative(forms, stem+plural+pt)
+		}
+		out.Form, out.Variants = forms[0], forms[1:]
+		return out, nil
+	}
+	return Form{}, fmt.Errorf("%q has no such form", lemma)
+}
+
+// fullAblative puts китебимден before the short китебимен that the generator
+// gives. The full form is accepted only if the analyser knows it.
+func (m *Morphology) fullAblative(short []string, tags string) []string {
+	for _, loc := range m.generate(tags + "<loc>") {
+		full := loc + "н"
+		if full == short[0] {
+			return short
+		}
+		for _, a := range m.analyser.Lookup(full) {
+			if a == tags+"<abl>" {
+				return append([]string{full}, short...)
+			}
+		}
+	}
+	return short
+}
+
+// Declension generates the six cases in both numbers.
+func (m *Morphology) Declension(lemma, possessor string) ([]Form, error) {
+	var out []Form
+	var last error
+	for _, n := range []string{"singular", "plural"} {
+		for _, c := range Cases {
+			f, err := m.Noun(lemma, n, possessor, c)
+			if err != nil {
+				last = err
+				continue // pronouns and some names have one number only
+			}
+			out = append(out, f)
+		}
+	}
+	if len(out) == 0 {
+		return nil, last
+	}
+	return out, nil
+}
+
+// Verb generates one finite form. The lemma may be the stem (бар) or the
+// verbal noun (баруу).
+func (m *Morphology) Verb(lemma, tense, person string, negative bool) (Form, error) {
+	pt, ok := personTags[person]
+	if !ok {
+		return Form{}, fmt.Errorf("unknown person %q", person)
+	}
+	tt, ok := tenseTags[tense]
+	if tense == "imperative" {
+		// Commands use the imperative for the 2nd person and the optative for
+		// the rest; баргыла is an optative too.
+		tt, ok = "<opt>", true
+		if person == "2sg" || person == "2sgp" || person == "2plp" {
+			tt = "<imp>"
+		}
+	}
+	if !ok {
+		return Form{}, fmt.Errorf("unknown tense %q", tense)
+	}
+	stems := m.verbStems(lemma)
+	if len(stems) == 0 {
+		return Form{}, ErrUnknown
+	}
+	neg := ""
+	if negative {
+		neg = "<neg>"
+	}
+	out := Form{Tense: tense, Person: person, Negative: negative}
+	for _, stem := range stems {
+		forms := m.generate(stem + neg + tt + pt)
+		if negative && tense == "imperative" && person == "1sg" {
+			forms = negativeWish(m.generate(stem + "<neg><imp><p2><sg>"))
+		}
+		if person == "3pl" && tense != "imperative" {
+			// The usual plural is барышты; барды is correct too.
+			forms = appendNew(m.generate(stem+"<coop>"+neg+tt+pt), forms...)
+		}
+		if len(forms) > 0 {
+			out.Form, out.Variants = forms[0], forms[1:]
+			return out, nil
+		}
+	}
+	return Form{}, fmt.Errorf("%q has no such form", lemma)
+}
+
+// negativeWish makes барбайын from барба. The generator has no usable form
+// here, but the rule is regular: -йын after а, -йин after е, -йун after о,
+// -йүн after ө.
+func negativeWish(stems []string) []string {
+	for _, s := range stems {
+		for vowel, end := range map[string]string{"а": "йын", "е": "йин", "о": "йун", "ө": "йүн"} {
+			if strings.HasSuffix(s, vowel) {
+				return []string{s + end}
+			}
+		}
+	}
+	return nil
+}
+
+// Conjugation generates a tense for all persons.
+func (m *Morphology) Conjugation(lemma, tense string, negative bool) ([]Form, error) {
+	var out []Form
+	var last error
+	for _, p := range Persons {
+		f, err := m.Verb(lemma, tense, p, negative)
+		if err != nil {
+			last = err
+			continue
+		}
+		out = append(out, f)
+	}
+	if len(out) == 0 {
+		return nil, last
+	}
+	return out, nil
+}
+
+// IsNominal and IsVerb tell which kinds of forms a dictionary word has.
+func (m *Morphology) IsNominal(lemma string) bool { return len(m.nominalStems(lemma)) > 0 }
+
+// IsVerb reports whether the word is a verb stem or a verbal noun.
+func (m *Morphology) IsVerb(lemma string) bool { return len(m.verbStems(lemma)) > 0 }
+
+func (m *Morphology) generate(tags string) []string {
+	return m.generator.Lookup(tags)
+}
+
+// nominalStems returns "lemma<n>"-like beginnings for the word itself, nouns
+// first. A word that is already inflected has none.
+func (m *Morphology) nominalStems(word string) []string {
+	return m.stems(word, func(raw string, tags []string) (string, bool) {
+		stem, ok := strings.CutSuffix(raw, "<nom>")
+		if !ok || strings.Contains(stem, "<px") || strings.Contains(stem, "<pl>") && tags[0] != "prn" {
+			return "", false
+		}
+		switch tags[0] {
+		case "n", "np", "prn", "adj", "num":
+			return stem, true
+		}
+		return "", false
+	})
+}
+
+func (m *Morphology) verbStems(word string) []string {
+	return m.stems(word, func(raw string, tags []string) (string, bool) {
+		if tags[0] != "v" {
+			return "", false
+		}
+		if stem, ok := strings.CutSuffix(raw, "<imp><p2><sg>"); ok {
+			return stem, true
+		}
+		return strings.CutSuffix(raw, "<ger><nom>")
+	})
+}
+
+func (m *Morphology) stems(word string, pick func(string, []string) (string, bool)) []string {
+	var out []string
+	forms := spellings(word)
+	if len(forms) == 1 && word != "" {
+		forms = append(forms, title(word)) // бишкек for Бишкек
+	}
+	for _, form := range forms {
+		for _, raw := range m.analyser.Lookup(form) {
+			_, tags := splitTags(raw)
+			if strings.Contains(raw, "+") || len(tags) == 0 || strings.Contains(raw, "<neg>") {
+				continue
+			}
+			if stem, ok := pick(raw, tags); ok {
+				out = appendNew(out, stem)
+			}
+		}
+	}
+	rank := func(s string) int {
+		_, t := splitTags(s)
+		return len(t) + 10*b2i(t[0] == "adj" || t[0] == "num")
+	}
+	sort.SliceStable(out, func(i, j int) bool { return rank(out[i]) < rank(out[j]) })
+	return out
+}
+
+func appendNew(list []string, items ...string) []string {
+	for _, s := range items {
+		found := false
+		for _, x := range list {
+			found = found || x == s
+		}
+		if !found {
+			list = append(list, s)
+		}
+	}
+	return list
+}
+
+// VerbalNouns returns the forms that dictionaries use for a verb: бар gives
+// баруу.
+func (m *Morphology) VerbalNouns(verb string) []string {
+	var out []string
+	for _, stem := range m.verbStems(verb) {
+		out = appendNew(out, m.generate(stem+"<ger><nom>")...)
+	}
+	return out
+}

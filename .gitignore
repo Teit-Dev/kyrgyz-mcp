@@ -18,6 +18,7 @@
 *.att
 *.jsonl
 *.gz
+!/wordfreq/ky.txt.gz
 *.zst
 
 # working notes: only product documents are tracked
