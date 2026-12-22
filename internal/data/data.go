@@ -51,7 +51,7 @@ var Packages = []Package{
 	{
 		Name: "dictionary", About: "dictionary with Russian and English translations",
 		Source: "Wiktionary, extracted by kaikki.org, and the Kyrgyz Wikipedia", License: "CC BY-SA 4.0",
-		sha256: "cb2d7ff5bc60c67eef97239c07caf49ce5b1efc8019eb5e12663c0f70cdd85eb",
+		sha256: "c33dafdea6ee70fbef56e927cb7db6846f3f6e595f2ec375526bdf6c9a8883ad",
 		files:  []string{"entries.jsonl.gz", "translations.jsonl.gz"},
 	},
 }
