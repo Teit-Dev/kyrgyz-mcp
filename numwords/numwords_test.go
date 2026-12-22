@@ -64,7 +64,7 @@ func TestOmitOne(t *testing.T) {
 func TestDecimal(t *testing.T) {
 	for in, want := range map[string]string{
 		"3,5": "үч бүтүн ондон беш", "0.05": "нөл бүтүн жүздөн беш",
-		"-1.250": "минус бир бүтүн жүздөн жыйырма беш", "7.0": "жети",
+		"-1.2500": "минус бир бүтүн жүздөн жыйырма беш", "0.125": "нөл бүтүн миңден бир жүз жыйырма беш", "7.0": "жети",
 		"1 500": "бир миң беш жүз", "-0": "нөл", "007": "жети",
 	} {
 		d, err := ParseDecimal(in)
@@ -84,6 +84,16 @@ func TestBadInput(t *testing.T) {
 			t.Errorf("%q: want an error, got %+v", in, d)
 		}
 	}
+	for _, in := range []string{"1,500", "1.500", "-12,345", "999.999"} {
+		if _, err := ParseDecimal(in); !errors.Is(err, ErrAmbiguous) {
+			t.Errorf("%q: got %v, want ErrAmbiguous", in, err)
+		}
+	}
+	for _, d := range []Decimal{{Int: -5}, {Int: 1, Frac: "ab"}} {
+		if s, err := d.Spell(Options{}); err == nil {
+			t.Errorf("%+v: got %q, want an error", d, s)
+		}
+	}
 	if _, err := ParseDecimal("1000000000000000"); !errors.Is(err, ErrRange) {
 		t.Errorf("range: got %v", err)
 	}
@@ -93,7 +103,7 @@ func TestBadInput(t *testing.T) {
 	if _, err := Ordinal(-1, Options{}); err == nil {
 		t.Error("want an error for a negative ordinal")
 	}
-	for _, in := range []string{"1.234", "0.001"} {
+	for _, in := range []string{"1.2340", "0.001"} {
 		d, _ := ParseDecimal(in)
 		if _, err := d.Money(Options{}); err == nil {
 			t.Errorf("Money(%s): want an error", in)
