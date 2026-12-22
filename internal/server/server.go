@@ -10,6 +10,8 @@ import (
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/Teit-Dev/kyrgyz-mcp/internal/data"
 )
 
 // DefaultMaxChars is the default limit for the length of an input text.
@@ -20,10 +22,11 @@ type Config struct {
 	Version  string
 	MaxChars int          // DefaultMaxChars if zero
 	Logger   *slog.Logger // discards if nil
+	Data     *data.Store  // optional data packages; none if nil
 }
 
 const instructions = `Tools for the Kyrgyz language (кыргыз тили). Use them instead of guessing: ` +
-	`transliteration, text clean-up, numbers, money and dates in words, language detection. ` +
+	`transliteration, text clean-up, numbers, money and dates in words, language detection, word analysis, declension and conjugation, spelling, dictionary. ` +
 	`Kyrgyz is officially written in Cyrillic; every Latin scheme here is unofficial.`
 
 // Source tells where a result comes from.
@@ -46,7 +49,12 @@ func New(c Config) *mcp.Server {
 		Name: "kyrgyz-mcp", Title: "Kyrgyz language tools", Version: c.Version,
 		WebsiteURL: "https://github.com/Teit-Dev/kyrgyz-mcp",
 	}, &mcp.ServerOptions{Instructions: instructions})
+	if c.Data == nil {
+		c.Data = &data.Store{}
+	}
 	addTools(s, c)
+	addLanguageTools(s, c)
+	addPrompts(s)
 	addResources(s)
 	return s
 }
