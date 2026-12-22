@@ -16,8 +16,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/modelcontextprotocol/go-sdk/mcp"
-
 	"github.com/Teit-Dev/kyrgyz-mcp/internal/data"
 	"github.com/Teit-Dev/kyrgyz-mcp/internal/server"
 )
@@ -51,6 +49,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		command, args = args[0], args[1:]
 	} else if len(args) > 0 && (args[0] == "-h" || args[0] == "--help") {
 		command = "help"
+	} else if len(args) > 0 && (args[0] == "-version" || args[0] == "--version") {
+		command = "version"
 	}
 
 	flags := flag.NewFlagSet("kyrgyz-mcp "+command, flag.ContinueOnError)
@@ -87,21 +87,21 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return errors.New("-max-chars must be positive and -rate must not be negative")
 	}
 
+	log := slog.New(slog.NewTextHandler(stderr, nil))
 	dir, err := data.DefaultDir()
 	if err != nil {
-		return err
+		log.Warn("only the tools that need no data will work", "error", err)
 	}
 	cfg := server.Config{Version: buildVersion(), MaxChars: *maxChars, Data: &data.Store{Dir: dir}}
-	log := slog.New(slog.NewTextHandler(stderr, nil))
 	if *verbose {
 		cfg.Logger = log
 	}
 	s := server.New(cfg)
-	if auto := os.Getenv("KYRGYZ_MCP_AUTO_DATA"); auto == "true" || auto == "1" {
-		go installMissing(ctx, cfg.Data, log)
+	if auto := os.Getenv("KYRGYZ_MCP_AUTO_DATA"); dir != "" && (auto == "true" || auto == "1") {
+		cfg.Data.AutoInstall(ctx, log)
 	}
 	if command == "stdio" {
-		err := s.Run(ctx, &mcp.StdioTransport{})
+		err := s.Run(ctx, stdio(os.Stdin, os.Stdout))
 		if ctx.Err() != nil {
 			return nil
 		}
@@ -122,6 +122,7 @@ func serve(ctx context.Context, addr string, h http.Handler, hasToken bool, log 
 	}
 	srv := &http.Server{
 		Handler: h, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, IdleTimeout: 2 * time.Minute,
+		WriteTimeout: time.Minute, // answers are short; there are no streams
 	}
 	log.Info("listening", "url", "http://"+l.Addr().String()+"/mcp")
 	done := make(chan error, 1)

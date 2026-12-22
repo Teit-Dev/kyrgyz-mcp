@@ -42,12 +42,19 @@ func TestMissingDataIsExplained(t *testing.T) {
 	for tool, in := range map[string]args{
 		"ky_analyze": {"text": "китеп"}, "ky_inflect": {"lemma": "китеп"},
 		"ky_spellcheck": {"text": "китеп"}, "ky_dictionary": {"word": "китеп"},
-		"ky_normalize": {"text": "китеп", "restore_letters": true},
 	} {
 		_, r := call(t, cs, tool, in)
 		if text := r.Content[0].(*mcp.TextContent).Text; !r.IsError || !strings.Contains(text, "kyrgyz-mcp data install") {
 			t.Errorf("%s: got %q", tool, text)
 		}
+	}
+}
+
+func TestNormalizeWithoutData(t *testing.T) {
+	cs := inMemory(t, Config{})
+	out, _ := call(t, cs, "ky_normalize", args{"text": "Taлаc", "restore_letters": true})
+	if note, _ := out["note"].(string); out["text"] != "Талас" || !strings.Contains(note, "not restored") {
+		t.Errorf("got %v", out)
 	}
 }
 

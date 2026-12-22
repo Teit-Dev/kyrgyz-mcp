@@ -1,10 +1,14 @@
 package server
 
 import (
+	"bufio"
 	"crypto/sha256"
 	"crypto/subtle"
+	"io"
 	"net"
 	"net/http"
+	"net/netip"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -16,7 +20,7 @@ import (
 // HTTPConfig configures the HTTP mode.
 type HTTPConfig struct {
 	Token     string // if set, /mcp needs "Authorization: Bearer <token>"
-	PerMinute int    // requests per minute from one IP; 0 means no limit
+	PerMinute int    // requests per minute from one address, or one IPv6 /64; 0 means no limit
 }
 
 // Handler serves MCP over Streamable HTTP at /mcp and a health check at /healthz.
@@ -25,11 +29,18 @@ func Handler(s *mcp.Server, c HTTPConfig) http.Handler {
 		func(*http.Request) *mcp.Server { return s },
 		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, MaxRequestBodyBytes: 1 << 20})
 	h = http.NewCrossOriginProtection().Handler(h)
-	if c.Token != "" {
-		h = requireToken(c.Token, h)
+	h = noBatch(atMost(4*runtime.GOMAXPROCS(0), h))
+	limit := func(h http.Handler) http.Handler {
+		if c.PerMinute <= 0 {
+			return h
+		}
+		return (&limiter{perMinute: c.PerMinute, seen: map[string]*visitor{}}).wrap(h)
 	}
-	if c.PerMinute > 0 {
-		h = (&limiter{perMinute: c.PerMinute, seen: map[string]*visitor{}}).wrap(h)
+	h = limit(h)
+	if token := strings.TrimSpace(c.Token); token != "" {
+		// Requests without the token have their own limit. Behind one proxy
+		// everybody has the same address, and strangers must not lock users out.
+		h = requireToken(token, h, limit(http.HandlerFunc(unauthorized)))
 	}
 	mux := http.NewServeMux()
 	mux.Handle("/mcp", h)
@@ -40,14 +51,67 @@ func Handler(s *mcp.Server, c HTTPConfig) http.Handler {
 	return mux
 }
 
-func requireToken(token string, next http.Handler) http.Handler {
+// atMost refuses requests above n at a time, so that a few clients cannot take
+// all the memory.
+func atMost(n int, next http.Handler) http.Handler {
+	free := make(chan struct{}, n)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		wait := time.NewTimer(5 * time.Second)
+		defer wait.Stop()
+		select {
+		case free <- struct{}{}:
+			defer func() { <-free }()
+			next.ServeHTTP(w, r)
+		case <-r.Context().Done():
+		case <-wait.C:
+			w.Header().Set("Retry-After", "5")
+			http.Error(w, "the server is busy", http.StatusServiceUnavailable)
+		}
+	})
+}
+
+// noBatch refuses JSON-RPC batches: they are gone from the protocol since
+// 2025-06-18, and one batch would pass the rate limit as one request.
+func noBatch(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost {
+			body := bufio.NewReader(r.Body)
+			for {
+				b, err := body.ReadByte()
+				if err != nil {
+					break
+				}
+				if strings.IndexByte(" \t\r\n", b) >= 0 {
+					continue
+				}
+				if b == '[' {
+					http.Error(w, "batches are not supported", http.StatusBadRequest)
+					return
+				}
+				_ = body.UnreadByte()
+				break
+			}
+			r.Body = struct {
+				io.Reader
+				io.Closer
+			}{body, r.Body}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func unauthorized(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("WWW-Authenticate", "Bearer")
+	http.Error(w, "unauthorized", http.StatusUnauthorized)
+}
+
+func requireToken(token string, next, refuse http.Handler) http.Handler {
 	want := sha256.Sum256([]byte(token))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		got, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		scheme, got, _ := strings.Cut(r.Header.Get("Authorization"), " ")
 		sum := sha256.Sum256([]byte(got))
-		if !ok || subtle.ConstantTimeCompare(sum[:], want[:]) != 1 {
-			w.Header().Set("WWW-Authenticate", "Bearer")
-			http.Error(w, "unauthorized", http.StatusUnauthorized)
+		if !strings.EqualFold(scheme, "Bearer") || subtle.ConstantTimeCompare(sum[:], want[:]) != 1 {
+			refuse.ServeHTTP(w, r)
 			return
 		}
 		next.ServeHTTP(w, r)
@@ -92,6 +156,12 @@ func (l *limiter) wrap(next http.Handler) http.Handler {
 		ip, _, err := net.SplitHostPort(r.RemoteAddr)
 		if err != nil {
 			ip = r.RemoteAddr
+		}
+		// One IPv6 client has a whole /64 of addresses.
+		if a, err := netip.ParseAddr(ip); err == nil && a.Unmap().Is6() {
+			if p, err := a.WithZone("").Prefix(64); err == nil {
+				ip = p.String()
+			}
 		}
 		if !l.allow(ip, time.Now()) {
 			w.Header().Set("Retry-After", "60")
