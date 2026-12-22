@@ -1,4 +1,6 @@
-# kyrgyz-mcp
+[![Kyrgyz MCP: Claude, ChatGPT жана башка ИИ үчүн кыргыз тили. Оюу — Ү жана Ө тамгаларынан түзүлгөн шырдак](docs/kyrgyz-mcp-ky.jpg)](https://kyrgyz-mcp.teit.dev/ky/)
+
+# Kyrgyz MCP
 
 [English](README.md) · **Кыргызча** · [Русский](README.ru.md)
 

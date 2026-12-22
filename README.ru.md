@@ -1,4 +1,6 @@
-# kyrgyz-mcp
+[![Kyrgyz MCP: кыргызский язык для Claude, ChatGPT и других ИИ. Узор — шырдак, кыргызский войлочный ковёр, из букв Ү и Ө](docs/kyrgyz-mcp-ru.jpg)](https://kyrgyz-mcp.teit.dev/ru/)
+
+# Kyrgyz MCP
 
 [English](README.md) · [Кыргызча](README.ky.md) · **Русский**
 
