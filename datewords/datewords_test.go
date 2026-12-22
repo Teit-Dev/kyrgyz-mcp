@@ -62,3 +62,19 @@ func TestBadInput(t *testing.T) {
 		t.Error("want an error for an unknown style")
 	}
 }
+
+func TestTimeLeft(t *testing.T) {
+	for in, want := range map[string]string{
+		"08:55": "саат тогузга беш мүнөт калды", "8:55": "саат тогузга беш мүнөт калды",
+		"22:40": "саат жыйырма үчкө жыйырма мүнөт калды", "09:45": "саат онго он беш мүнөт калды",
+		"23:59": "түн ортосуна бир мүнөт калды", "00:31": "саат бирге жыйырма тогуз мүнөт калды",
+		"08:30": "", "08:05": "",
+	} {
+		if got, err := TimeLeft(in); err != nil || got != want {
+			t.Errorf("%s: got %q, %v; want %q", in, got, err, want)
+		}
+	}
+	if _, err := TimeLeft("24:00"); err == nil {
+		t.Error("want an error for a bad time")
+	}
+}
