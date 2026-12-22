@@ -76,6 +76,8 @@ command = "/полный/путь/к/kyrgyz-mcp"
 }
 ```
 
+**Локальные модели.** В [LM Studio](https://lmstudio.ai) добавьте тот же JSON в `mcp.json`. Ollama запускает модели, но сама к MCP не подключается: возьмите клиент, который работает и с ней, и с MCP, например Goose, Open WebUI или Codex (`codex --oss`). Модель должна уметь вызывать инструменты.
+
 ### Языковые данные
 
 Четырём инструментам нужны данные с собственными лицензиями, поэтому они ставятся отдельно (1,3 МБ). В распакованной папке введите `./kyrgyz-mcp data install`, на Windows `.\kyrgyz-mcp.exe data install`; если программа есть в PATH:
@@ -98,13 +100,28 @@ docker run --rm -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0 data inst
 docker run --rm -i -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0
 ```
 
-### HTTP
+### Свой сервер
+
+Разверните инструменты на своём сервере, чтобы пользоваться ими с телефона или всей командой. Тексты тогда проходят через этот сервер, в логи он их не пишет.
 
 ```sh
-kyrgyz-mcp serve --addr 127.0.0.1:8080
+docker run -d --restart unless-stopped --name kyrgyz-mcp \
+  -p 127.0.0.1:8080:8080 -v kyrgyz-data:/data \
+  -e KYRGYZ_MCP_AUTO_DATA=true -e KYRGYZ_MCP_TOKEN=ДЛИННЫЙ_СЛУЧАЙНЫЙ_ТОКЕН \
+  ghcr.io/teit-dev/kyrgyz-mcp:1.0.0 serve --addr 0.0.0.0:8080 --rate 0
 ```
 
-Адрес MCP: `/mcp` (Streamable HTTP), проверка состояния: `/healthz`. Переменная `KYRGYZ_MCP_TOKEN` включает доступ по токену, `--rate` меняет лимит запросов с одного IP. За прокси у всех клиентов один адрес: ограничивайте запросы на прокси и ставьте `--rate 0`. Все флаги: `kyrgyz-mcp serve -h`.
+Серверу нужны домен и HTTPS. С [Caddy](https://caddyserver.com) весь `Caddyfile` такой:
+
+```
+mcp.example.com {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+В Claude откройте [Connectors](https://claude.ai/customize/connectors) → Add custom connector, укажите `https://mcp.example.com/mcp`, выберите API key и `Authorization: Bearer`, вставьте токен. После этого коннектор работает и в приложении Claude на телефоне. ChatGPT принимает только OAuth или вход без ключа, поэтому сервер с таким токеном к нему не подключить.
+
+Без Docker: `kyrgyz-mcp serve --addr 127.0.0.1:8080`. Адрес MCP: `/mcp` (Streamable HTTP), проверка состояния: `/healthz`. `--rate` ограничивает число запросов с одного IP (по умолчанию 120 в минуту). За прокси у всех клиентов один адрес, поэтому в примере лимит выключен, а доступ закрыт токеном. Все флаги: `kyrgyz-mcp serve -h`.
 
 ## Качество
 

@@ -34,12 +34,6 @@ jobs:
         with:
           version: "~> v2"
           args: release --clean
-        env: # without these secrets the macOS program is not signed
-          MACOS_SIGN_P12: ${{ secrets.MACOS_SIGN_P12 }}
-          MACOS_SIGN_PASSWORD: ${{ secrets.MACOS_SIGN_PASSWORD }}
-          MACOS_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
-          MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
-          MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
       - run: python3 packaging/mcpb.py "${TAG#v}"
       - run: gh release upload "$TAG" dist/kyrgyz-mcp.mcpb
       # The release becomes visible only when every file is in place.
