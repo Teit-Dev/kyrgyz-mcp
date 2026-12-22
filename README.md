@@ -6,7 +6,7 @@ Open tools for the Kyrgyz language (кыргыз тили), as an MCP server for
 
 Language models often guess at Kyrgyz numerals, case endings and romanization. These tools follow fixed rules, so the result can be checked. Everything runs locally: no keys, no telemetry, no text in the logs.
 
-> Early version. The reference sets in `testdata/` have not been reviewed by a native speaker yet.
+> Early version. The reference sets in `testdata/` have been only partly reviewed by a native speaker.
 
 ## Tools
 

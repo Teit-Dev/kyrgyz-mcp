@@ -1,5 +1,6 @@
 # input	style	case	expected
-# License: CC BY 4.0. Status: NOT yet reviewed by a native speaker.
+# License: CC BY 4.0. Status: partly reviewed by a native speaker.
+# Confirmed on 2026-12-22: the time form "саат он төрт отуз мүнөт".
 2027-01-01	numeric	nominative	2027-жылдын 1-январы
 2027-02-01	numeric	nominative	2027-жылдын 1-февралы
 2027-03-01	numeric	nominative	2027-жылдын 1-марты
