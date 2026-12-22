@@ -174,9 +174,23 @@ func (l language) inflect(in inflectIn) (inflectOut, error) {
 		return inflectOut{}, errors.New("give a lemma")
 	}
 	// Of a full name or a phrase only the last word changes: Садыр Жапаровго.
-	before := ""
+	before, shown := "", ""
 	if i := strings.LastIndexByte(lemma, ' '); i >= 0 && !m.IsNominal(lemma) && !m.IsVerb(lemma) {
 		before, lemma = strings.TrimSpace(lemma[:i])+" ", lemma[i+1:]
+	}
+	number := ""
+	if in.Possessor == "" && in.Kind != "verb" && !m.IsNominal(lemma) {
+		// проспектиси, Бишкек шаары: the word has its possessive ending already.
+		for _, a := range m.Analyse(lemma) {
+			if a.Possessor == "3" && a.Case == "nominative" && !a.Predicate && strings.HasSuffix(a.POS, "noun") {
+				shown = before + lemma
+				lemma, in.Possessor, number = a.Lemma, a.Possessor, a.Number
+				if in.Number == "" && in.Case == "" {
+					in.Case = "all"
+				}
+				break
+			}
+		}
 	}
 	forNoun := in.Number != "" || in.Case != "" || in.Possessor != ""
 	forVerb := in.Tense != "" || in.Person != "" || in.Negative
@@ -184,6 +198,8 @@ func (l language) inflect(in inflectIn) (inflectOut, error) {
 	if kind == "" {
 		noun, verb := m.IsNominal(lemma), m.IsVerb(lemma)
 		switch {
+		case noun && verb && !forVerb && capital(lemma):
+			kind = "noun" // Улан, Канат, Жеңиш are names
 		case !noun && !verb && forVerb:
 			return inflectOut{}, unknownWord(m, lemma)
 		case !noun && !verb:
@@ -203,13 +219,20 @@ func (l language) inflect(in inflectIn) (inflectOut, error) {
 		return inflectOut{}, errors.New("number, case and possessor are for nouns; tense, person and negative are for verbs")
 	}
 
-	out := inflectOut{Lemma: before + lemma, Kind: kind, Source: packageSource("morphology")}
+	out := inflectOut{Lemma: or(shown, before+lemma), Kind: kind, Source: packageSource("morphology")}
 	var one morph.Form
 	switch {
+	case in.Case == "all": // a table in the number that the word already has
+		for _, c := range morph.Cases() {
+			if one, err = m.Noun(lemma, or(number, "singular"), in.Possessor, c); err != nil {
+				break
+			}
+			out.Forms = append(out.Forms, one)
+		}
 	case kind == "noun" && in.Case == "" && in.Number == "":
 		out.Forms, err = m.Declension(lemma, in.Possessor)
 	case kind == "noun":
-		one, err = m.Noun(lemma, or(in.Number, "singular"), in.Possessor, or(in.Case, "nominative"))
+		one, err = m.Noun(lemma, or(in.Number, or(number, "singular")), in.Possessor, or(in.Case, "nominative"))
 		out.Forms = []morph.Form{one}
 	case kind == "verb" && in.Person == "":
 		out.Forms, err = m.Conjugation(lemma, or(in.Tense, "present"), in.Negative)
@@ -221,7 +244,7 @@ func (l language) inflect(in inflectIn) (inflectOut, error) {
 	}
 	if errors.Is(err, morph.ErrUnknown) {
 		err = unknownWord(m, lemma)
-		if kind == "noun" && in.Possessor == "" && len(m.Analyse(lemma)) == 0 && plausible(lemma) {
+		if kind == "noun" && in.Possessor == "" && (capital(lemma) || len(m.Analyse(lemma)) == 0 && wordfreq.Rank(lemma) > 0) {
 			if out.Forms = guess(lemma, in.Number, in.Case); out.Forms != nil {
 				out.Guess, out.Source, err = true, own("vowel harmony rules"), nil
 			}
@@ -251,13 +274,16 @@ func unknownWord(m *morph.Morphology, w string) error {
 			return fmt.Errorf("%q is a form of %q: give the dictionary form", w, a.Lemma)
 		}
 	}
+	if morph.IsAbbreviation(w) {
+		return morph.ErrAbbreviation
+	}
 	return morph.ErrUnknown
 }
 
-// plausible tells a new name or a word used in real texts from a typing error.
-func plausible(w string) bool {
+// capital tells a name: Турсун is not a form of тур.
+func capital(w string) bool {
 	r, _ := utf8.DecodeRuneInString(w)
-	return unicode.IsUpper(r) || wordfreq.Rank(w) > 0
+	return unicode.IsUpper(r)
 }
 
 // guess declines an unknown word by the rules, or returns nil.

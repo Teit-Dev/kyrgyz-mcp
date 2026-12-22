@@ -9,7 +9,7 @@ export const DEMO = { text: 'Кыргыз тили онугуп жатат. Си
 
 export const T = {
   ru: {
-    win: 'На Windows откройте в этой папке PowerShell и вместо этого введите <code>.\\kyrgyz-mcp.exe data install</code>. Путь к программе пишите с прямой чертой: <code>C:/Tools/kyrgyz-mcp.exe</code>.', nothing: 'Здесь нет слов на кириллице. Введите текст на кыргызском.', context: 'Такие слова есть, но, возможно, имелись в виду другие:',
+    win: 'На Windows откройте в этой папке PowerShell и вместо этого введите <code>.\\kyrgyz-mcp.exe data install</code>. Путь к программе пишите с косой чертой «/»: <code>C:/Tools/kyrgyz-mcp.exe</code>.', nothing: 'Здесь нет слов на кириллице. Введите текст на кыргызском.', context: 'Такие слова есть, но, возможно, имелись в виду другие:',
     title: 'Kyrgyz MCP: кыргызский язык для Claude, ChatGPT и других ИИ',
     desc: 'Бесплатное дополнение для ИИ-помощников: проверка кыргызской орфографии, формы слов, суммы и даты прописью, транслитерация, словарь. Открытый код.',
     h1: 'Кыргызский язык для вашего ИИ',
@@ -49,7 +49,7 @@ export const T = {
     og: ['Open source', 'The Kyrgyz language for Claude,<br>ChatGPT and other AI'],
   },
   ky: {
-    win: 'Windows’то ошол папкада PowerShell ачып, анын ордуна <code>.\\kyrgyz-mcp.exe data install</code> деп жазыңыз. Программанын жолун түз сызык менен жазыңыз: <code>C:/Tools/kyrgyz-mcp.exe</code>.', nothing: 'Бул жерде кириллица менен жазылган сөз жок. Кыргызча текст жазыңыз.', context: 'Мындай сөздөр бар, бирок башкасы айтылган болушу мүмкүн:',
+    win: 'Windows’то ошол папкада PowerShell ачып, анын ордуна <code>.\\kyrgyz-mcp.exe data install</code> деп жазыңыз. Программанын жолун кыйшык сызык (/) менен жазыңыз: <code>C:/Tools/kyrgyz-mcp.exe</code>.', nothing: 'Бул жерде кириллица менен жазылган сөз жок. Кыргызча текст жазыңыз.', context: 'Мындай сөздөр бар, бирок балким башка сөз жазгыңыз келгендир:',
     title: 'Kyrgyz MCP: Claude, ChatGPT жана башка ИИ үчүн кыргыз тили',
     desc: 'ИИ-жардамчылар үчүн акысыз кошумча: кыргызча жазуу эрежесин текшерүү, сөздүн формалары, сумма менен даталарды сөз менен жазуу, транслитерация, сөздүк. Коду ачык.',
     h1: 'ИИ‑жардамчыңыз үчүн кыргыз тили',
@@ -69,7 +69,7 @@ export const T = {
     og: ['Ачык код', 'Claude, ChatGPT жана башка<br>ИИ үчүн кыргыз тили'],
   },
   kk: {
-    win: 'Windows-та сол қалтада PowerShell ашып, оның орнына <code>.\\kyrgyz-mcp.exe data install</code> деп жазыңыз. Бағдарлама жолын тура сызықпен жазыңыз: <code>C:/Tools/kyrgyz-mcp.exe</code>.', nothing: 'Мұнда кириллицамен жазылған сөз жоқ. Қырғызша мәтін енгізіңіз.', context: 'Мұндай сөздер бар, бірақ басқасы айтылған болуы мүмкін:',
+    win: 'Windows-та сол қалтада PowerShell ашып, оның орнына <code>.\\kyrgyz-mcp.exe data install</code> деп жазыңыз. Бағдарлама жолын қиғаш сызықпен (/) жазыңыз: <code>C:/Tools/kyrgyz-mcp.exe</code>.', nothing: 'Мұнда кириллицамен жазылған сөз жоқ. Қырғызша мәтін енгізіңіз.', context: 'Мұндай сөздер бар, бірақ бәлкім басқа сөз жазғыңыз келген шығар:',
     title: 'Kyrgyz MCP: Claude, ChatGPT және басқа ЖИ үшін қырғыз тілі',
     desc: 'ЖИ-көмекшілерге арналған тегін қосымша: қырғыз орфографиясын тексеру, сөз формалары, сома мен күнді сөзбен жазу, транслитерация, сөздік. Коды ашық.',
     h1: 'ЖИ‑көмекшіңізге арналған қырғыз тілі',
@@ -89,7 +89,7 @@ export const T = {
     og: ['Ашық код', 'Claude, ChatGPT және басқа<br>ЖИ үшін қырғыз тілі'],
   },
   uz: {
-    win: 'Windows’da oʻsha papkada PowerShell oching va buning oʻrniga <code>.\\kyrgyz-mcp.exe data install</code> deb yozing. Dastur yoʻlini toʻgʻri chiziq bilan yozing: <code>C:/Tools/kyrgyz-mcp.exe</code>.', nothing: 'Bu yerda kirill yozuvidagi soʻz yoʻq. Qirgʻizcha matn kiriting.', context: 'Bunday soʻzlar bor, lekin boshqasi nazarda tutilgan boʻlishi mumkin:',
+    win: 'Windows’da oʻsha papkada PowerShell oching va buning oʻrniga <code>.\\kyrgyz-mcp.exe data install</code> deb yozing. Dastur yoʻlini qiya chiziq (/) bilan yozing: <code>C:/Tools/kyrgyz-mcp.exe</code>.', nothing: 'Bu yerda kirill yozuvidagi soʻz yoʻq. Qirgʻizcha matn kiriting.', context: 'Bunday soʻzlar bor, lekin boshqasi nazarda tutilgan boʻlishi mumkin:',
     title: 'Kyrgyz MCP: Claude, ChatGPT va boshqa AI uchun qirgʻiz tili',
     desc: 'AI-yordamchilar uchun bepul qoʻshimcha: qirgʻizcha imloni tekshirish, soʻz shakllari, summa va sanalarni soʻz bilan yozish, transliteratsiya, lugʻat. Kodi ochiq.',
     h1: 'AI‑yordamchingiz uchun qirgʻiz tili',

@@ -121,8 +121,15 @@ func (c *collector) pass(s string) string {
 	return t
 }
 
+// trimLines keeps the indent of the first line when others are indented too.
 func trimLines(s string) string {
-	return strings.TrimSpace(aroundBreak.ReplaceAllString(s, "\n"))
+	s = strings.TrimRight(aroundBreak.ReplaceAllString(s, "\n"), " \n")
+	s = strings.TrimLeft(s, "\n")
+	t := strings.TrimSpace(s)
+	if len(indent.FindAllString(s, 2)) == 2 {
+		return strings.TrimRightFunc(s, unicode.IsSpace)
+	}
+	return t
 }
 
 type collector struct {

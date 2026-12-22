@@ -24,6 +24,7 @@ func TestText(t *testing.T) {
 		{"кита́п кыргы́змын", "китап кыргызмын", Stress},
 		{"боштук ,үтүр", "боштук, үтүр", Space},
 		{"- бир\n  - эки\n    - үч", "- бир\n  - эки\n    - үч", ""},
+		{"  - бир\n  - эки", "  - бир\n  - эки", ""},
 		{"iPhoneго HPге CEOго Facebook Türkiye cop", "iPhoneго HPге CEOго Facebook Türkiye cop", ""},
 		{".gitignore жана .env", ".gitignore жана .env", ""},
 	} {

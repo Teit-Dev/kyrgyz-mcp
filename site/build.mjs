@@ -67,7 +67,7 @@ ${Object.keys(T).map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kyrgyz MCP"><meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(t.desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og/${lang}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F4F8FF"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>${css}</style>
-<noscript><style>.steps[hidden]{display:grid}.demo,.pick{display:none}</style></noscript>
+<noscript><style>.steps[hidden]{display:grid}.try,.pick{display:none}.apps{display:block}.steps{margin-top:2rem}.steps:before{content:attr(data-app);font-weight:700;color:var(--ink);margin-left:-1.6rem}</style></noscript>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
@@ -99,7 +99,7 @@ ${Object.keys(T).map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}
   <h2>${t.install}</h2><p class="lead">${t.installLead}</p>
   <div class="apps">
     <div class="pick" role="tablist" aria-orientation="vertical">${Object.entries(CLIENTS).map(([k, n], i) => `<button type="button" role="tab" id="app-${k}" aria-controls="how-${k}" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''}>${n}${i ? '' : ` <small>${t.simple}</small>`}</button>`).join('')}</div>
-    ${Object.keys(CLIENTS).map((k, i) => `<ol class="steps" role="tabpanel" id="how-${k}" aria-labelledby="app-${k}"${i ? ' hidden' : ''}>${steps(k).map((s) => `<li>${s}</li>`).join('')}</ol>`).join('')}
+    ${Object.keys(CLIENTS).map((k, i) => `<ol class="steps" role="tabpanel" id="how-${k}" aria-labelledby="app-${k}" data-app="${CLIENTS[k]}"${i ? ' hidden' : ''}>${steps(k).map((s) => `<li>${s}</li>`).join('')}</ol>`).join('')}
   </div>
 </section>
 <section class="wrap can"><h2>${t.can}</h2>
