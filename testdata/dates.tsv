@@ -1,0 +1,40 @@
+# input	style	case	expected
+# License: CC BY 4.0. Status: NOT yet reviewed by a native speaker.
+2027-01-01	numeric	nominative	2027-жылдын 1-январы
+2027-02-01	numeric	nominative	2027-жылдын 1-февралы
+2027-03-01	numeric	nominative	2027-жылдын 1-марты
+2027-04-01	numeric	nominative	2027-жылдын 1-апрели
+2027-05-01	numeric	nominative	2027-жылдын 1-майы
+2027-06-01	numeric	nominative	2027-жылдын 1-июну
+2027-07-01	numeric	nominative	2027-жылдын 1-июлу
+2027-08-01	numeric	nominative	2027-жылдын 1-августу
+2027-09-01	numeric	nominative	2027-жылдын 1-сентябры
+2027-10-01	numeric	nominative	2027-жылдын 1-октябры
+2027-11-01	numeric	nominative	2027-жылдын 1-ноябры
+2027-12-01	numeric	nominative	2027-жылдын 1-декабры
+2027-03-21	numeric	genitive	2027-жылдын 21-мартынын
+2027-03-21	numeric	dative	2027-жылдын 21-мартына
+2027-03-21	numeric	accusative	2027-жылдын 21-мартын
+2027-03-21	numeric	locative	2027-жылдын 21-мартында
+2027-03-21	numeric	ablative	2027-жылдын 21-мартынан
+2027-04-07	numeric	genitive	2027-жылдын 7-апрелинин
+2027-04-07	numeric	dative	2027-жылдын 7-апрелине
+2027-04-07	numeric	accusative	2027-жылдын 7-апрелин
+2027-04-07	numeric	locative	2027-жылдын 7-апрелинде
+2027-04-07	numeric	ablative	2027-жылдын 7-апрелинен
+2027-06-13	numeric	genitive	2027-жылдын 13-июнунун
+2027-06-13	numeric	dative	2027-жылдын 13-июнуна
+2027-06-13	numeric	accusative	2027-жылдын 13-июнун
+2027-06-13	numeric	locative	2027-жылдын 13-июнунда
+2027-06-13	numeric	ablative	2027-жылдын 13-июнунан
+2027-03-21	words	nominative	эки миң жыйырма жетинчи жылдын жыйырма биринчи марты
+2027-03-21	words	locative	эки миң жыйырма жетинчи жылдын жыйырма биринчи мартында
+1991-08-31	words	nominative	бир миң тогуз жүз токсон биринчи жылдын отуз биринчи августу
+2000-01-01	words	nominative	эки миңинчи жылдын биринчи январы
+2024-02-29	words	nominative	эки миң жыйырма төртүнчү жылдын жыйырма тогузунчу февралы
+1000-12-10	words	nominative	миңинчи жылдын онунчу декабры
+14:30	numeric	nominative	саат 14:30
+14:30	words	nominative	саат он төрт отуз мүнөт
+09:05	words	nominative	саат тогуз беш мүнөт
+18:00	words	nominative	саат он сегиз
+00:00	words	nominative	саат нөл
