@@ -36,7 +36,7 @@ type Translation struct {
 	POS     string   `json:"pos,omitempty"`
 	Sense   string   `json:"sense,omitempty"`
 	Kyrgyz  []string `json:"ky"`
-	Source  string   `json:"source,omitempty" jsonschema:"wikipedia if the pair comes from article titles, otherwise Wiktionary"`
+	Source  string   `json:"source,omitempty" jsonschema:"wikipedia: article titles; teit.dev: added by the project; otherwise Wiktionary"`
 }
 
 // Dictionary is an in-memory dictionary, safe for concurrent use.
