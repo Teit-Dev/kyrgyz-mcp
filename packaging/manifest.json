@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "kyrgyz-mcp",
+  "display_name": "Kyrgyz language tools",
+  "version": "0.0.0",
+  "description": "Kyrgyz language tools: spelling, word forms, transliteration, numbers and dates in words, dictionary",
+  "long_description": "Tools for the Kyrgyz language (кыргыз тили) that run on your computer. On the first start the extension downloads language data (0.8 MB) from the project's GitHub page: the morphology of Apertium Kyrgyz (GPL-3.0) and a dictionary from Wiktionary (CC BY-SA 4.0). You can turn this off in the settings; the other tools work without it. Your texts are never sent anywhere.",
+  "author": { "name": "TEIT DEV", "url": "https://teit.dev" },
+  "repository": { "type": "git", "url": "https://github.com/Teit-Dev/kyrgyz-mcp.git" },
+  "homepage": "https://github.com/Teit-Dev/kyrgyz-mcp",
+  "support": "https://github.com/Teit-Dev/kyrgyz-mcp/issues",
+  "license": "Apache-2.0",
+  "keywords": ["kyrgyz", "кыргыз", "spelling", "transliteration", "morphology"],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/kyrgyz-mcp-macos",
+    "mcp_config": {
+      "command": "${__dirname}/server/kyrgyz-mcp-macos",
+      "args": ["stdio"],
+      "env": { "KYRGYZ_MCP_AUTO_DATA": "${user_config.auto_data}" },
+      "platform_overrides": {
+        "win32": { "command": "${__dirname}/server/kyrgyz-mcp.exe" },
+        "linux": { "command": "${__dirname}/server/kyrgyz-mcp-linux" }
+      }
+    }
+  },
+  "compatibility": { "platforms": ["darwin", "win32", "linux"] },
+  "user_config": {
+    "auto_data": {
+      "type": "boolean",
+      "title": "Download language data",
+      "description": "Needed for spelling, word forms and the dictionary. 0.8 MB, once.",
+      "default": true,
+      "required": false
+    }
+  },
+  "tools_generated": true,
+  "prompts_generated": true
+}
