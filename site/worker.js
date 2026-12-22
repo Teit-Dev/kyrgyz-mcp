@@ -4,7 +4,7 @@ async function start(f) {
   importScripts(f.glue);
   const go = new Go();
   const [code, words] = await Promise.all([f.wasm, f.words].map(async (u) => {
-    const r = await fetch(u);
+    const r = await fetch(u, { signal: AbortSignal.timeout(60000) });
     if (!r.ok) throw new Error(u + ': ' + r.status);
     return r.arrayBuffer();
   }));

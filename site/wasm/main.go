@@ -44,7 +44,7 @@ func check(_ js.Value, args []js.Value) any {
 
 // number spells a sum of money in som and tyiyn.
 func number(_ js.Value, args []js.Value) any {
-	d, err := numwords.ParseDecimal(strings.TrimSpace(args[0].String()))
+	d, err := numwords.ParseDecimal(strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(args[0].String()), "сом")))
 	if err != nil {
 		return ""
 	}

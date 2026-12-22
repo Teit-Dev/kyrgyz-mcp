@@ -17,6 +17,7 @@ for (const [lang, t] of Object.entries(T)) for (const k of Object.keys(T.ru)) if
 rmSync(dist, { recursive: true, force: true });
 cpSync(join(here, 'static'), dist, { recursive: true });
 mkdirSync(join(dist, 'data'), { recursive: true });
+mkdirSync(join(dist, 'licenses'));
 
 // The demo: the same Go code as in the server, compiled for the browser.
 const put = (name, body) => { const h = createHash('sha256').update(body).digest('hex').slice(0, 10); const f = name.replace('.', `-${h}.`); writeFileSync(join(dist, 'data', f), body); return '/data/' + f; };
@@ -30,7 +31,8 @@ const files = {
   words: put('analyser.att.bin', readFileSync(join(pack, 'analyser.att.gz'))),
   glue: put('wasm_exec.js', readFileSync(join(run('go', ['env', 'GOROOT']).trim(), 'lib/wasm/wasm_exec.js'))),
 };
-for (const f of ['COPYING', 'AUTHORS', 'README.md']) if (existsSync(join(pack, f))) cpSync(join(pack, f), join(dist, 'data', f === 'README.md' ? 'README.txt' : f + '.txt'));
+for (const f of ['COPYING', 'AUTHORS', 'README.md']) if (existsSync(join(pack, f))) cpSync(join(pack, f), join(dist, 'licenses', f === 'README.md' ? 'README.txt' : f + '.txt'));
+cpSync(join(root, 'THIRD_PARTY_LICENSES'), join(dist, 'licenses', 'THIRD_PARTY.txt'));
 rmSync(tmp, { recursive: true, force: true });
 files.worker = put('worker.js', readFileSync(join(here, 'worker.js')));
 
@@ -45,14 +47,14 @@ const carpet = `<svg class="carpet" viewBox="0 0 744 1116" preserveAspectRatio="
 
 const CLIENTS = { claude: 'Claude', chatgpt: 'ChatGPT', codex: 'Codex', cursor: 'Cursor', vscode: 'VS Code', code: 'Claude Code' };
 const command = (k, p) => ({
-  codex: `codex mcp add kyrgyz -- ${p}`, code: `claude mcp add kyrgyz -- ${p}`,
+  codex: `codex mcp add kyrgyz -- ${p}`, code: `claude mcp add --scope user kyrgyz -- ${p}`,
   cursor: JSON.stringify({ mcpServers: { kyrgyz: { command: p } } }, null, 2),
-  vscode: `code --add-mcp '${JSON.stringify({ name: 'kyrgyz', command: p })}'`,
+  vscode: JSON.stringify({ servers: { kyrgyz: { type: 'stdio', command: p } } }, null, 2),
 })[k];
 
 function page(lang) {
   const t = T[lang], url = `${SITE}/${lang}/`;
-  const steps = (k) => k === 'claude' ? t.claude : [t.prog, t.mac + pre('xattr -d com.apple.quarantine kyrgyz-mcp\n./kyrgyz-mcp data install'), t.add[k] + (command(k, t.path) ? pre(command(k, t.path)) : '')];
+  const steps = (k) => k === 'claude' ? t.claude : [t.prog, t.mac + pre('xattr -d com.apple.quarantine kyrgyz-mcp\n./kyrgyz-mcp data install') + `<p>${t.win}</p>`, t.add[k] + (command(k, t.path) ? pre(command(k, t.path)) : '')];
   const ld = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Kyrgyz MCP', description: t.desc, url, applicationCategory: 'UtilitiesApplication', operatingSystem: 'macOS, Windows, Linux', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, license: 'https://www.apache.org/licenses/LICENSE-2.0', codeRepository: REPO, author: { '@type': 'Organization', name: 'Teit Dev', url: 'https://teit.dev' } };
   delete ld.codeRepository; ld.sameAs = REPO;
   return `<!doctype html>
@@ -65,6 +67,7 @@ ${Object.keys(T).map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kyrgyz MCP"><meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(t.desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/og/${lang}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="627"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F4F8FF"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>${css}</style>
+<noscript><style>.steps[hidden]{display:grid}.demo,.pick{display:none}</style></noscript>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
@@ -82,7 +85,7 @@ ${Object.keys(T).map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}
 </div></section>
 <section class="try" id="try"><div class="wrap">
   <div><h2>${t.try}</h2><p>${t.tryLead}</p></div>
-  <form class="demo" data-files='${JSON.stringify(files)}' data-t="${esc(JSON.stringify({ loading: t.loading, ok: t.ok, found: t.found, unsure: t.unsure, badSum: t.badSum, fail: t.fail }))}">
+  <form class="demo" data-files='${JSON.stringify(files)}' data-t="${esc(JSON.stringify({ loading: t.loading, ok: t.ok, nothing: t.nothing, context: t.context, found: t.found, unsure: t.unsure, badSum: t.badSum, fail: t.fail }))}">
     <div class="tabs" role="tablist">${t.tabs.map((x, i) => `<button type="button" role="tab" id="tab${i}" aria-controls="panel" aria-selected="${!i}"${i ? ' tabindex="-1"' : ''} data-label="${esc(t.labels[i])}" data-sample="${esc(Object.values(DEMO)[i])}">${x}</button>`).join('')}</div>
     <div role="tabpanel" id="panel" aria-labelledby="tab0">
       <label for="in">${t.labels[0]}</label>
@@ -121,6 +124,6 @@ writeFileSync(join(dist, '_headers'), `/*
 /data/*
   Cache-Control: public, max-age=31536000, immutable
 /fonts/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=2592000
 `);
 console.log('built', Object.keys(T).length, 'languages', files);
