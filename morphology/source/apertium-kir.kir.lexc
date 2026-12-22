@@ -233,7 +233,9 @@
 %{л%}
 %{з%}       ! Archiphoneme for nasals and voiced obstruents numerals/abbreviation
 %{т%}       ! Archiphoneme for voiceless consonants numerals/abbreviation
-%{і%}       ! used for и in words like факт/фактилери
+%{і%}       ! used for и in words like объект/объектилери
+%{ы1%}      ! the same for ы: факт/фактылары (added by TEIT DEV)
+%{у1%}      ! the same for у: пункт/пунктулары (added by TEIT DEV)
 %{redC%}
 %{redV%}
 
@@ -627,6 +629,55 @@ LEXICON N6
 :%{і%} N1 ; 
 N1 ;  ! Dir/LR     ! We want to analyse forms without %{і%}, since they're used
                    ! but "properly" we want to generate forms with %{і%}
+
+LEXICON N6Y          ! N6 after back vowels (added by TEIT DEV)
+
+:%{ы1%} N1 ;
+N1 ;  ! Dir/LR
+
+LEXICON N6U          ! N6 after у (added by TEIT DEV)
+
+:%{у1%} N1 ;
+N1 ;  ! Dir/LR
+
+LEXICON N-VT         ! убакыт: everything but the possessive (added by TEIT DEV)
+
+%<n%>%<attr%>: # ;
+%<n%>: PLURAL ;
+%<n%>: CASES ;
+%<n%>: ABESSIVE-SUFFIX ;
+%<n%>: LUU-SUFFIX ;
+
+LEXICON N-VTP        ! убактысы (added by TEIT DEV)
+
+%<n%>: POSSESSION-ENDINGS ;
+
+LEXICON N-SOFT-NOM   ! спектакль: the bare form (added by TEIT DEV)
+
+%<n%>%<attr%>: # ;
+%<n%>%<nom%>: CLITICS-INCL-COP ;
+
+LEXICON N-SOFT       ! спектаклдер, спектакли: ь is dropped, the vowels are front (added by TEIT DEV)
+
+%<n%>%<pl%>:%>дер CASES ;
+%<n%>%<pl%>:%>дер POSSESSION ;
+%<n%>%<gen%>:%>дин CLITICS-NO-COP ;
+%<n%>%<dat%>:%>ге CLITICS-NO-COP ;
+%<n%>%<acc%>:%>ди CLITICS-NO-COP ;
+%<n%>%<loc%>:%>де CLITICS-INCL-COP ;
+%<n%>%<abl%>:%>ден CLITICS-INCL-COP ;
+%<n%>%<px3sp%>%<nom%>:%>и CLITICS-INCL-COP ;
+%<n%>%<px3sp%>%<gen%>:%>инин CLITICS-NO-COP ;
+%<n%>%<px3sp%>%<dat%>:%>ине CLITICS-NO-COP ;
+%<n%>%<px3sp%>%<acc%>:%>ин CLITICS-NO-COP ;
+%<n%>%<px3sp%>%<loc%>:%>инде CLITICS-INCL-COP ;
+%<n%>%<px3sp%>%<abl%>:%>инен CLITICS-INCL-COP ;
+%<n%>%<px1sg%>:%>им GEN-POS-PX12SG ;
+%<n%>%<px2sg%>:%>иң GEN-POS-PX12SG ;
+%<n%>%<px2sg%>%<frm%>:%>иңиз GEN-POS ;
+%<n%>%<px1pl%>:%>ибиз GEN-POS ;
+%<n%>%<px2pl%>:%>иңер GEN-POS ;
+%<n%>%<px2pl%>%<frm%>:%>иңиздер GEN-POS ;
 
 LEXICON N-INFL      ! Nouns that have a LUU attributive form
 
@@ -2410,7 +2461,7 @@ LEXICON Nouns
 искусство:искусство N-INFL ; !
 сактоо:сактоо N-INFL ; ! Use/MT
 мэр:мэр N-INFL ; !
-ИА:ИА N-INFL ; !
+! ИА, removed by TEIT DEV
 салыштырма:салыштырма N-INFL ; !
 муниципалитет:муниципалитет N-INFL ; !
 райондоштуруу:райондоштуруу N-INFL ; !
@@ -3160,7 +3211,7 @@ LEXICON Nouns
 аксакал:ак%-сакал N-INFL ; ! "elder" ! Dir/LR
 аксакал:аксакал N-INFL ; ! "elder"
 аксессуар:аксессуар N-INFL ; 
-акт:акт N6 ; ! ""
+акт:акт N6Y ; ! ""
 акталышы% керек% болгон% киши:акталышы% керек% болгон% киши N-INFL ;
 актер:актер N-INFL ; 
 актив:актив N-INFL ; 
@@ -3247,7 +3298,9 @@ LEXICON Nouns
 анкет:анкет N-INFL ; 
 анкета:анкета N-INFL ; 
 анонс:анонс N-INFL ; 
-ансамбль:ансамбль N-INFL ; 
+ансамбль:ансамбль N-SOFT-NOM ; ! changed by TEIT DEV
+ансамбль:ансамбл N-SOFT ; ! changed by TEIT DEV
+ансамбль:ансамбль N-INFL ; ! Dir/LR
 ант:ант N-INFL ; 
 антена:антена N-INFL ; ! "antenna"
 антенна:антенна N-INFL ; 
@@ -3255,7 +3308,7 @@ LEXICON Nouns
 антик:антик N-INFL ;
 антиквариат:антиквариат N-INFL ; 
 антология:антология N-INFL ; 
-антракт:антракт N6 ; 
+антракт:антракт N-INFL ; ! changed by TEIT DEV
 антрополог:антрополог N-INFL ; 
 антрополог:антрополог N-INFL ; ! "anthropologist"
 антропология:антропология N-INFL ;
@@ -3470,7 +3523,9 @@ LEXICON Nouns
 бакча:бакча N-INFL ; 
 бакыр:бакыр N-INFL ; ! "медная монета двухкопеечного достоинства" 
 бакырык:бакырык N-INFL ;
-бакыт:бакыт N-INFL ; ! "happiness"
+бакыт:бакыт N-VT ; ! changed by TEIT DEV
+бакыт:бакты N-VTP ; ! changed by TEIT DEV
+бакыт:бакыт N-INFL ; ! Dir/LR
 бал:бал N-INFL ;
 бала% бакча:бала% бакча N-INFL ; ! "kindergarten" 
 бала:бала N-INFL-SG ; ! "child"
@@ -4331,7 +4386,7 @@ LEXICON Nouns
 зал:зал N-INFL ;
 залал:залал N-INFL ;
 залал:залал N-INFL ; 
-залым:залим N-INFL ; ! "" Dir/LR
+залим:залим N-INFL ; ! added by TEIT DEV
 залым:залым N-INFL ; ! "" 
 заман:заман N-INFL ; 
 замандаш:замандаш N-INFL ; 
@@ -4429,7 +4484,7 @@ LEXICON Nouns
 интеграл:интеграл N-INFL ; 
 интеграция:интеграция N-INFL ;
 интеграция:интеграция N-INFL ; 
-интеллект:интеллект N6 ; 
+интеллект:интеллект N-INFL ; ! changed by TEIT DEV
 интеллигенция:интеллигенция N-INFL ;
 интервью:интервью N-INFL ; ! "" 
 интернат:интернат N-INFL ;
@@ -4932,7 +4987,7 @@ LEXICON Nouns
 контейнер:контейнер N-INFL ;
 контекст:контекст N-INFL ;
 континент:континент N-INFL ; 
-контракт:контракт N6 ; 
+контракт:контракт N-INFL ; ! changed by TEIT DEV
 контробандист:контробандист N-INFL ;
 контроль:контроль N-INFL ; 
 конус:конус N-INFL ; 
@@ -5056,9 +5111,9 @@ LEXICON Nouns
 курбака:курбака N-INFL ; 
 кургакчылык:кургакчылык N-INFL ; ! "" 
 курма:курма N-INFL ; 
-курман:курбан N-INFL ; 
+курман:курбан N-INFL ;  ! Dir/LR
 курман:курман N-INFL ; 
-курмандык:курбандык N-INFL ; ! "" 
+курмандык:курбандык N-INFL ; ! ""  ! Dir/LR
 курмандык:курмандык N-INFL ; ! "" 
 курс:курс N-INFL ; 
 курсак:курсак N-INFL ; 
@@ -5846,7 +5901,7 @@ LEXICON Nouns
 пайча:пайча N-INFL ; 
 пайыз:пайыз N-INFL ; ! "percent"
 пакет:пакет N-INFL ; ! "bag"
-пакт:пакт N6 ; 
+пакт:пакт N6Y ; 
 пал:пал N-INFL ; 
 палас:палас N-INFL ; 
 палеограф:палеограф N-INFL ; 
@@ -6052,7 +6107,7 @@ LEXICON Nouns
 пудинг:пудинг N-INFL ; 
 пудра:пудра N-INFL ; 
 пул:пул N-INFL ;
-пункт:пункт N6 ; 
+пункт:пункт N-INFL ; ! changed by TEIT DEV
 пуржина:пуржина N-INFL ;
 пучок:пучок N-INFL ; 
 пырылдак:пырылдак N-INFL ; 
@@ -6128,7 +6183,7 @@ LEXICON Nouns
 реформа:реформа N-INFL ; 
 рецензия:рецензия N-INFL ; 
 ринг:ринг N-INFL ; 
-риск:риск N6 ; 
+риск:риск N-INFL ; ! changed by TEIT DEV
 ритм:ритм N-INFL ; 
 ритуал:ритуал N-INFL ;
 робот:робот N-INFL ; 
@@ -6314,7 +6369,7 @@ LEXICON Nouns
 сопрано:сопрано N-INFL ; 
 сормо% саз:сормо% саз N-INFL ; 
 сорпо:сорпо N-INFL ; 
-сорпо:шорпо N-INFL ; ! "" Dir/LR
+шорпо:шорпо N-INFL ; ! added by TEIT DEV
 сорт:сорт N-INFL ;
 сосиска:сосиска N-INFL ; 
 сот% иштери:сот% иштери N-INFL ;
@@ -6874,8 +6929,10 @@ LEXICON Nouns
 убада:убада N-INFL ; ! "promise"
 убайым:убайым N-INFL ; ! ""
 убак:убак N-INFL ;
-убакыт:убакыт N-INFL ; ! "time" ! Dir/LR
-убакыт:убак%{y%}т N-INFL ; ! "time"
+убакыт:убакыт N-VT ; ! changed by TEIT DEV
+убакыт:убакты N-VTP ; ! changed by TEIT DEV
+убакыт:убакыт N-INFL ; ! Dir/LR
+убакыт:убак%{y%}т N-INFL ; ! Dir/LR
 убал:убал N-INFL ; ! "condition"
 убара:убара N-INFL ; ! "" 
 углеводород:углеводород N-INFL ; ! "" 
@@ -6958,7 +7015,7 @@ LEXICON Nouns
 фаворит:фаворит N-INFL ;
 фаза:фаза N-INFL ; ! "phase"
 факел:факел N-INFL ;
-факт:факт N6 ;
+факт:факт N6Y ;
 фактор:фактор N-INFL ; 
 факультет:факультет N-INFL ; 
 фамилия:фамилия N-INFL ; 
@@ -7844,7 +7901,7 @@ LEXICON ProperNouns
 кытай:кытай NP-TOP ; !
 Румын:Румын NP-TOP ; !
 Үскүп:Үскүп NP-TOP ; !
-КР:КР NP-TOP ; !
+! КР:КР NP-TOP, removed by TEIT DEV
 Баренц:Баренц NP-TOP ; !
 Туркия:Туркия NP-TOP ; !
 Рейнланд:Рейнланд NP-TOP ; !
@@ -7859,7 +7916,7 @@ LEXICON ProperNouns
 Башкыртстан:Башкыртстан NP-TOP ; !
 Нарын:Нарын NP-TOP ; !
 Мэн:Мэн NP-TOP ; !
-РФ:РФ NP-TOP ; !
+РФ:РФ%{а%} NP-TOP ; ! changed by TEIT DEV
 Обь:Обь NP-TOP ; !
 Саксония:Саксония NP-TOP ; !
 Ыстамбул:Ыстамбул NP-TOP ; ! "istanbul"
@@ -8050,9 +8107,10 @@ LEXICON ProperNouns
 Италия:Италия NP-TOP ; ! "Italy"
 Йемен:Йемен NP-TOP ; ! "Yemen"
 Йорк:Йорк NP-TOP ; ! "York"
-КМУ:КМУ NP-TOP ;
-КР:КР%{э%}%{й%} NP-TOP ; ! "Kyrgyz Republic"
-КТУ:КТУ NP-TOP ;
+! КМУ, removed by TEIT DEV
+КР:КР%{а%} NP-TOP ; ! changed by TEIT DEV
+КР:КР%{э%}%{й%} NP-TOP ; ! Dir/LR
+! КТУ, removed by TEIT DEV
 Кабо%-Верде:Кабо%-Верде NP-TOP ; ! "Cape Verde"
 Кабул:Кабул NP-TOP ; ! ""
 Казак% АССР:Казак% АССР%{э%}%{й%} NP-TOP-ASSR ; ! ""
@@ -8100,7 +8158,7 @@ LEXICON ProperNouns
 Кувейт:Кувейт NP-TOP ; ! "Kuwait"
 Кудс:Кудс NP-TOP ; ! ""
 Курдистан:Курдистан NP-TOP ;
-Кызыл% Ай:Кызыл% Ай NP-TOP ; ! ""
+! Кызыл Ай, removed by TEIT DEV
 Кызыр:Кызыр NP-TOP ; ! ""
 Кыргыз% АССР:Кыргыз% АССР%{э%}%{й%} NP-TOP-ASSR ;
 Кыргыз% ССР:Кыргыз% ССР%{э%}%{й%} NP-TOP-ASSR ;
@@ -8108,8 +8166,8 @@ LEXICON ProperNouns
 Кыргызстан:Кыргызстан NP-TOP ; ! "Kyrgyzstan"
 Кытай:Кытай NP-TOP ;
 Күрт:Күрт NP-TOP ;
-ЛАХЕЙ:ЛАХЕЙ NP-TOP ;
-ЛКЖС:ЛКЖС NP-TOP ;
+! ЛАХЕЙ, removed by TEIT DEV
+! ЛКЖС, removed by TEIT DEV
 Лаос:Лаос NP-TOP ; 
 Латвия:Латвия NP-TOP ; ! ""
 Лейлек:Лейлек NP-TOP ;
@@ -8730,7 +8788,7 @@ Kazakhstan:Kazakhstan NP-AL ; ! ""
 Ышая:Ышая NP-ANT-M ; !
 Ирод:Ирод NP-ANT-M ; !
 Пабыл:Пабыл NP-ANT-M ; !
-Aйталы:Aйталы NP-ANT-M ; ! "Aytğalıy" (Arabic)
+Айталы:Айталы NP-ANT-M ; ! changed by TEIT DEV
 Абай:Абай NP-ANT-M ; ! "Abay"
 Абай:Абай NP-ANT-M ; ! "Abay" (Kazakh)
 Абат:Абат NP-ANT-M ; ! "Abat" (Arabic)
@@ -9870,7 +9928,7 @@ Aйталы:Aйталы NP-ANT-M ; ! "Aytğalıy" (Arabic)
 Есенжан:Есенжан NP-ANT-M ; ! "Esenjan" (Kazakh)
 Есенкелди:Есенкелди NP-ANT-M ; ! "Esenkeldi" (Kazakh)
 Есентемир:Есентемир NP-ANT-M ; ! "Esentemir" (Kazakh)
-Ес:Ес NP-ANT-M ; ! "Es" (Kazakh)
+! Ес, removed by TEIT DEV
 Есет:Есет NP-ANT-M ; ! "Eset" (Persian)
 Есжан:Есжан NP-ANT-M ; ! "Esjan" (Kazakh)
 Есилбай:Есилбай NP-ANT-M ; ! "Esilbay" (Kazakh)
@@ -11532,7 +11590,7 @@ Aйталы:Aйталы NP-ANT-M ; ! "Aytğalıy" (Arabic)
 Эраст:Эраст NP-ANT-M ; ! "Erast" (Greek)
 Эра:Эра NP-ANT-F ; ! "Era" (New word)
 Эрик:Эрик NP-ANT-M ; ! "Erik" (Old High German)
-Эрнст:Эрнст NP-ANT-M ; ! "Ernst" (Old High German)
+! Эрнст, removed by TEIT DEV
 Юлия:Юлия NP-ANT-F ; ! ""
 Юрий:Юрий NP-ANT-M ; ! ""
 Юсып:Юсып NP-ANT-M ; ! ""
@@ -14517,7 +14575,7 @@ LEXICON Adjectives
 сымал:сымал A1 ; !
 айкаш:айкаш A1 ; !
 улук:улук A1 ; !
-реалдуy:реалдуy A1 ; !
+реалдуу:реалдуу A1 ; ! changed by TEIT DEV
 баатырдык:баатырдык A1 ; !
 аралаш:аралаш A1 ; !
 кууш:кууш A1 ; !
@@ -14729,7 +14787,7 @@ LEXICON Adjectives
 социалисттик:социалисттик A4 ; ! "socialist" 
 социологиялык:социологиялык A4 ; ! "" 
 сөзсүз:сөзсүз A4 ; ! "FIXME it has adv form defined in ADV section. aybe new category A6?" 
-сөзсүз:сөзсуз A4 ; ! "" DIR/LR
+сөзсүз:сөзсуз A4 ; ! "" Dir/LR
 спектрдик:спектрдик A4 ; ! "" 
 спецификалуу:спецификалуу A4 ; ! "" 
 спонсордук:спонсордук A4 ; ! "спонсорский" 
@@ -14827,18 +14885,18 @@ LEXICON Adjectives
 шайкеш:шайкеш A4 ; ! "подобный (соответствующий)" 
 шап:шап A4 ; ! "" 
 шовинисттик:шовинисттик A4 ; ! "" 
-шовинисттик:шовинист A4 ; ! "шовинист should be noun, added for compatibility in tur-kir" DIR/LR
+шовинисттик:шовинист A4 ; ! "шовинист should be noun, added for compatibility in tur-kir" Dir/LR
 шордуу:шордуу A4 ; ! "" 
 шылдыңдуу:шылдыңдуу A4 ; ! "" 
 ызгаарлуу:ызгаарлуу A4 ; ! "" 
-ызгаарлуу:ызгаардуу A4 ; ! "" DIR/LR
-ызгаарлуу:ызгардуу A4 ; ! "" DIR/LR
+ызгаарлуу:ызгаардуу A4 ; ! "" Dir/LR
+ызгаарлуу:ызгардуу A4 ; ! "" Dir/LR
 ыйгарымдуу:ыйгарымдуу A4 ; ! "" 
 эволюциялык:эволюциялык A4 ; ! "" 
 эгемендүү:эгемендүү A3 ; ! "independent" ! probably A3 not A4?  -JNW
 экватордук:экватордук A4 ; ! "" 
 эклектикалык:эклектикалык A4 ; ! "" 
-эклектикалык:эклектик A4 ; ! "" DIR/LR
+эклектикалык:эклектик A4 ; ! "" Dir/LR
 экспресс:экспресс A4 ; ! "" 
 экологиялык:экологиялык A4 ; ! "" 
 экономикалык:экономикалык A4 ; ! "" 
@@ -15114,7 +15172,7 @@ LEXICON Adjectives
 таралган:таралган A3 ; ! "" 
 ташылган:ташылган A3 ; ! "" 
 темир% бетон:темир% бетон A3 ; ! "" 
-темир% бетон:темирбетон A3 ; ! "" DIR/LR
+темир% бетон:темирбетон A3 ; ! "" Dir/LR
 тийиш:тийиш A3 ; ! "not sure about this maybe A4" 
 тийиштүү:тийиштүү A3 ; ! "" 
 тиран:тиран A3 ; ! "" 
@@ -15130,7 +15188,7 @@ LEXICON Adjectives
 туулган:туулган A3 ; ! "native" 
 туюк:туюк A3 ; ! "" 
 түзөтүүчү:түзөтүүчү A3 ; ! "" 
-түзөтүүчү:түзөөчү A3 ; ! "" DIR/LR
+түзөтүүчү:түзөөчү A3 ; ! "" Dir/LR
 түртүүчү:түртүүчү A3 ; ! "" 
 түшүрүлгөн:түшүрүлгөн A3 ; ! "" 
 тыйылган:тыйылган A3 ; ! "" 
@@ -15160,7 +15218,7 @@ LEXICON Adjectives
 шаардык:шаардык A3 ; ! "city-level, urban"
 шылдың:шылдың A3 ; ! "" 
 ыкластуу:ыкластуу A3 ; ! "" 
-ыкластуу:ыкыластуу A3 ; ! "" DIR/LR
+ыкластуу:ыкыластуу A3 ; ! "" Dir/LR
 ыктымал:ыктымал A3 ; ! "" 
 ыраазы:ыраазы A3 ; ! "pleased,satisfied" 
 ысымдуу:ысымдуу A3 ; ! "" 
@@ -15204,7 +15262,7 @@ LEXICON Adjectives
 бойлуу:бойлуу A2 ; ! "" 
 жайпак:жайпак A2 ; ! "no <subts> form" 
 жакшынакай:жакшынакай A2 ; ! "" 
-жакшынакай:шакшынакай A2 ; ! "spelling mistake for compatibility tur-kir" DIR/LR
+жакшынакай:шакшынакай A2 ; ! "spelling mistake for compatibility tur-kir" Dir/LR
 жапайы:жапайы A2 ; ! "" 
 жат:жат A2 ; ! "" 
 жашыл:жашыл A2 ; ! "" 
@@ -15274,7 +15332,7 @@ LEXICON Adjectives
 тоголок:тоголок A2 ; ! "" 
 ток:ток A2 ; ! "" 
 тору:тору A2 ; ! "" 
-тору:тор A2 ; ! "" DIR/LR
+тору:тор A2 ; ! "" Dir/LR
 туздуу:туздуу A2 ; ! "" 
 тыртык:тыртык A2 ; ! "" 
 түрдүү:түрдүү A2 ; ! "" 
@@ -15430,7 +15488,7 @@ LEXICON Adjectives
 таланттуу:таланттуу A1 ; ! "talanted" 
 тар:тар A1 ; ! "" 
 тартиптүү:тартиптүү A1 ; ! "" 
-тартиптүү:тартимптүү A1 ; ! "for compatibility tur-kir" DIR/LR
+тартиптүү:тартимптүү A1 ; ! "for compatibility tur-kir" Dir/LR
 татаал:татаал A1 ; ! "complicated" 
 таттуу:таттуу A1 ; ! "" 
 тез:тез A1 ; ! "" 
@@ -15457,7 +15515,7 @@ LEXICON Adjectives
 ылдам:ылдам A1 ; ! "" 
 ыңгайлуу:ыңгайлуу A1 ; ! "FIXME no subst form found" 
 ыплас:ыплас A1 ; ! "" 
-ыплас:ыпылас A1 ; ! "" DIR/LR
+ыплас:ыпылас A1 ; ! "" Dir/LR
 ыраак:ыраак A1 ; ! "" 
 ысык:ысык A1 ; ! "hot" 
 эрте:эрте A1 ; ! "early" 
@@ -15516,7 +15574,7 @@ LEXICON Adjectives
 түрктөргө% тиешелүү:түрктөргө% тиешелүү A1 ; ! "FIXME check this" 
 ушак:ушак A1 ; ! "FIXME check this" 
 уяттуу:уяттуу A1 ; ! "FIXME check category" 
-уяттуу:уятуу A1 ; ! "FIXME spelling mistake for compatibility tur-kir" DIR/LR
+уяттуу:уятуу A1 ; ! "FIXME spelling mistake for compatibility tur-kir" Dir/LR
 чатак:чатак A1 ; ! "FIXME check this, maybe noun" 
 чын:чын A1 ; ! "" 
 швед:швед A1 ; ! "FIXME check this" 

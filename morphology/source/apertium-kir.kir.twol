@@ -8,7 +8,7 @@ Alphabet
  %{A%}:а %{I%}:ы %{U%}:у %{E%}:а %{e%}:0 %{K%}:к %{y%}:0
  %{а%}:0 %{э%}:0 %{ү%}:0 %{у%}:0 %{о%}:0
  %{й%}:0 %{л%}:0 %{з%}:0 %{т%}:0
- %{і%}:и
+ %{і%}:и %{ы1%}:ы %{у1%}:у
  %{redC%}:0 %{redV%}:0
  M C L X V I
  ° %% %, %. %- %>:0 % 
@@ -229,6 +229,12 @@ Cx:Cy <=>  [ :UnvoicedNonSonCns ]/[ [ :0 - [ %{n%}:0 | Abstract:0 ] ] | %-: | %>
 
 "Deletion of {і} at end of word (i.e., in stand-alone forms)"
 %{і%}:0 <=> _ .#. ;
+
+"Deletion of {ы1} at end of word (i.e., in stand-alone forms)"
+%{ы1%}:0 <=> _ .#. ;
+
+"Deletion of {у1} at end of word (i.e., in stand-alone forms)"
+%{у1%}:0 <=> _ .#. ;
 
 
 !!!!!!!!!!!!   Vowel harmony !!!!!!!!!!!!!

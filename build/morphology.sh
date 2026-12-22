@@ -9,8 +9,14 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 b=$src/apertium-kir.kir
 
-grep -v 'Dir/LR' "$b.lexc" | grep -v 'Use/MT' > "$tmp/RL.lexc"
-grep -v 'Dir/RL' "$b.lexc" | grep -v 'Use/MT' > "$tmp/LR.lexc"
+# Words added by this project (build/induce.py), each to its own lexicon.
+awk -v extra=morphology/extra.lexc '
+    BEGIN { while ((getline l < extra) > 0) if (l !~ /^!/) {
+        k = l ~ / N[-61]/ ? "Nouns" : l ~ / NP-/ ? "ProperNouns" : l ~ / V-/ ? "Verbs" : l ~ / ADV/ ? "Adverbs" : "Adjectives"
+        add[k] = add[k] l "\n" } }
+    { print } $1 == "LEXICON" && $2 in add { printf "%s", add[$2]; delete add[$2] }' "$b.lexc" > "$tmp/all.lexc"
+grep -v 'Dir/LR' "$tmp/all.lexc" | grep -v 'Use/MT' > "$tmp/RL.lexc"
+grep -v 'Dir/RL' "$tmp/all.lexc" | grep -v 'Use/MT' > "$tmp/LR.lexc"
 hfst-twolc "$b.twol" -o "$tmp/twol"
 hfst-twolc "$b.twoc" -o "$tmp/twoc"
 hfst-twolc "$src/dev/ortho/kir-CYR.spellrelax.twol" -o "$tmp/relax"
