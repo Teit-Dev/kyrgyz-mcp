@@ -21,6 +21,9 @@ func TestText(t *testing.T) {
 		{"дöңгöлöк", "дөңгөлөк", Homoglyph},
 		{"об’ект", "об'ект", Apostrophe},
 		{"  бир\u00a0 эки , үч !\t\r\nтөрт ", "бир эки, үч!\nтөрт", Space},
+		{"кита́п кыргы́змын", "китап кыргызмын", Stress},
+		{"боштук ,үтүр", "боштук, үтүр", Space},
+		{"- бир\n  - эки\n    - үч", "- бир\n  - эки\n    - үч", ""},
 		{"iPhoneго HPге CEOго Facebook Türkiye cop", "iPhoneго HPге CEOго Facebook Türkiye cop", ""},
 		{".gitignore жана .env", ".gitignore жана .env", ""},
 	} {
@@ -39,6 +42,8 @@ func TestText(t *testing.T) {
 }
 
 func FuzzIdempotent(f *testing.F) {
+	f.Add("и\u200b\u0306")
+	f.Add("  а ,б \n \n  в")
 	f.Add("Taлаc , ѳ ’ \u200b\r\n")
 	f.Fuzz(func(t *testing.T, in string) {
 		if !utf8.ValidString(in) {
