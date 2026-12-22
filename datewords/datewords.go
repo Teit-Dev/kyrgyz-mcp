@@ -170,6 +170,34 @@ func spokenTime(hour, minute int) string {
 	return from + " " + m + " мүнөт өттү"
 }
 
+var dative = map[string]string{
+	"бир": "бирге", "эки": "экиге", "үч": "үчкө", "төрт": "төрткө", "беш": "бешке",
+	"алты": "алтыга", "жети": "жетиге", "сегиз": "сегизге", "тогуз": "тогузга",
+	"он": "онго", "жыйырма": "жыйырмага",
+}
+
+// TimeLeft is the other everyday form for the second half of an hour, counted
+// to the next one: 08:55 is "саат тогузга беш мүнөт калды". It is as correct as
+// the form that Time gives with Spoken. For minutes up to 30 it returns "".
+func TimeLeft(hhmm string) (string, error) {
+	if _, err := Time(hhmm, Options{}); err != nil {
+		return "", err
+	}
+	t, _ := time.Parse("15:04", hhmm)
+	if t.Minute() <= 30 {
+		return "", nil
+	}
+	m, _ := numwords.Cardinal(int64(60-t.Minute()), numwords.Options{})
+	to := "түн ортосуна"
+	if next := t.Hour() + 1; next < 24 {
+		h, _ := numwords.Cardinal(int64(next), numwords.Options{})
+		w := strings.Fields(h)
+		w[len(w)-1] = dative[w[len(w)-1]]
+		to = "саат " + strings.Join(w, " ")
+	}
+	return to + " " + m + " мүнөт калды", nil
+}
+
 // decline adds case endings to a month that already has the third-person
 // possessive ending. After it the endings are -нын, -на, -н, -нда, -нан, with
 // vowels in harmony with the last one: ы, у take а; и takes е.
