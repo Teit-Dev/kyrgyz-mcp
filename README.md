@@ -49,12 +49,12 @@ Kyrgyz has no official Latin alphabet; every scheme here is unofficial. Latin to
 go install github.com/Teit-Dev/kyrgyz-mcp/cmd/kyrgyz-mcp@v1.0.0
 ```
 
-From a clone of the repository: `go install ./cmd/kyrgyz-mcp`. On macOS a program downloaded with a browser is blocked at first. Allow it with `xattr -d com.apple.quarantine kyrgyz-mcp`.
+From a clone of the repository: `go install ./cmd/kyrgyz-mcp`. After `go install` the program is in `$(go env GOPATH)/bin`. On Windows write its path with forward slashes: `C:/Tools/kyrgyz-mcp.exe`. On macOS a program downloaded with a browser is blocked at first. Allow it with `xattr -d com.apple.quarantine kyrgyz-mcp`.
 
 **Claude Code**
 
 ```sh
-claude mcp add kyrgyz -- "$(go env GOPATH)/bin/kyrgyz-mcp"
+claude mcp add --scope user kyrgyz -- /full/path/to/kyrgyz-mcp
 ```
 
 **Codex**, in `~/.codex/config.toml`:
@@ -64,7 +64,7 @@ claude mcp add kyrgyz -- "$(go env GOPATH)/bin/kyrgyz-mcp"
 command = "/full/path/to/kyrgyz-mcp"
 ```
 
-**ChatGPT** desktop app: Settings → MCP servers → add a server of type STDIO with the same path.
+**ChatGPT** desktop app: Settings → MCP servers → add a server of type STDIO with the same path, save, press Restart.
 
 **Cursor** and other clients with a JSON config:
 
@@ -78,7 +78,7 @@ command = "/full/path/to/kyrgyz-mcp"
 
 ### Language data
 
-Four tools need data with licenses of their own, so the data are installed separately (1.3 MB):
+Four tools need data with licenses of their own, so the data are installed separately (1.3 MB). In the unpacked folder type `./kyrgyz-mcp data install`, on Windows `.\kyrgyz-mcp.exe data install`; if the program is in PATH:
 
 ```sh
 kyrgyz-mcp data install
@@ -104,22 +104,22 @@ docker run --rm -i -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0
 kyrgyz-mcp serve --addr 127.0.0.1:8080
 ```
 
-The endpoint is `/mcp` (Streamable HTTP), the health check is `/healthz`. Set `KYRGYZ_MCP_TOKEN` to require a bearer token, and `--rate` to change the limit per IP address. `kyrgyz-mcp serve -h` lists the flags.
+The endpoint is `/mcp` (Streamable HTTP), the health check is `/healthz`. Set `KYRGYZ_MCP_TOKEN` to require a bearer token, and `--rate` to change the limit per IP address. Behind a proxy all clients share one address: limit the requests at the proxy and set `--rate 0`. `kyrgyz-mcp serve -h` lists the flags.
 
 ## Quality
 
-Measured on 22 December 2026 with this version of the code and data.
+Measured on 22 December 2026 with this version of the code and data (`internal/quality`).
 
 | What | Result |
 |---|---|
-| Words of web texts that the morphology knows (MADLAD-400, 174 million words) | 94.1% |
-| Words of edited texts that the morphology knows (TueCL / KTMU); these texts were not used to add words | 92.8% / 94.3% |
-| Correct dictionary form among the readings, for known words ([UD Kyrgyz-TueCL](https://github.com/UniversalDependencies/UD_Kyrgyz-TueCL) / [KTMU](https://github.com/UniversalDependencies/UD_Kyrgyz-KTMU)) | 97.3% / 87.1% |
-| о, у, н typed for ө, ү, ң: the first suggestion is right | 98.5% |
-| One random typo in a word: the first suggestion is right / among five | 84.2% / 96.6% |
+| Words of web texts that the morphology knows (MADLAD-400, 174 million words) | 94.3% |
+| Words of edited texts that the morphology knows (TueCL / KTMU); these texts were not used to add words | 96.8% / 94.9% |
+| Correct dictionary form among the readings, for known words ([UD Kyrgyz-TueCL](https://github.com/UniversalDependencies/UD_Kyrgyz-TueCL) / [KTMU](https://github.com/UniversalDependencies/UD_Kyrgyz-KTMU)) | 97.5% / 87.5% |
+| о, у, н typed for ө, ү, ң: the first suggestion is right | 99.5% |
+| One random typo in a word: the first suggestion is right / among five | 83.9% / 95.4% |
 | Words of edited texts wrongly or rightly reported as errors (TueCL / KTMU) | 0.6% / 0.4% |
 
-Typos were made artificially in frequent words. Typos that turn a word into another real word (4–8%) cannot be found this way and are not counted.
+Typos were made artificially in frequent words. Typos that turn a word into another real word (4–8%) are not counted; of these only the common ones with ө, ү, ң are pointed out, such as учун for үчүн.
 
 ## Go packages
 
