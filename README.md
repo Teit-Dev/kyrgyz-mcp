@@ -8,7 +8,7 @@ Open tools for the Kyrgyz language (кыргыз тили): an MCP server for AI
 
 Language models often guess at Kyrgyz spelling, word forms and numerals. These tools follow rules and dictionaries, so the result can be checked, and an unknown word is reported as unknown. The server runs on your computer: no keys, no telemetry, no text in the logs. Only your AI client sees the texts, as it does in any chat.
 
-> A native speaker has reviewed a part of the numbers and times. Word forms come from Apertium and have been checked against annotated texts, not word by word: tell us about mistakes.
+> A native speaker has reviewed a part of the numbers and times. Word forms come from Apertium and have been checked against annotated texts, not word by word. We added about 1 400 dictionary pairs for the most frequent words, marked `teit.dev`; a native speaker has not reviewed them yet. Tell us about mistakes.
 
 ## Tools
 
@@ -116,7 +116,7 @@ Measured on 22 December 2026 with this version of the code and data (`internal/q
 | Words of edited texts that the morphology knows (TueCL / KTMU); these texts were not used to add words | 96.8% / 94.9% |
 | Correct dictionary form among the readings, for known words ([UD Kyrgyz-TueCL](https://github.com/UniversalDependencies/UD_Kyrgyz-TueCL) / [KTMU](https://github.com/UniversalDependencies/UD_Kyrgyz-KTMU)) | 97.5% / 87.5% |
 | о, у, н typed for ө, ү, ң: the first suggestion is right | 99.5% |
-| One random typo in a word: the first suggestion is right / among five | 83.9% / 95.4% |
+| One random typo in a word: the first suggestion is right / among five | 84.8% / 95.6% |
 | Words of edited texts wrongly or rightly reported as errors (TueCL / KTMU) | 0.6% / 0.4% |
 
 Typos were made artificially in frequent words. Typos that turn a word into another real word (5–8%) are not counted; of these only the common ones with ө, ү, ң are pointed out, such as учун for үчүн.

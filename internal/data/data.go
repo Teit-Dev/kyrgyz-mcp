@@ -46,16 +46,16 @@ var Packages = []Package{
 	{
 		Name: "morphology", About: "analysis and generation of word forms, spelling",
 		Source: "Apertium Kyrgyz, with words added by TEIT DEV", License: "GPL-3.0",
-		sha256: "902a492f3109492746262c900d253270c74639b577c947c1fd68e0882a3af9e4",
+		sha256: "b312c432fc9b6168b2d534f5fd1e3915874cc6f5847974aaeb198b40618e5889",
 		files:  []string{"analyser.att.gz", "generator.att.gz"},
-		sizes:  []int64{323467, 351212},
+		sizes:  []int64{323708, 351461},
 	},
 	{
 		Name: "dictionary", About: "dictionary with Russian and English translations",
 		Source: "Wiktionary, extracted by kaikki.org, and the Kyrgyz Wikipedia", License: "CC BY-SA 4.0",
-		sha256: "e426dff384b4bd3c664a905acd0e9cea60c01284b0635f99f8d741d2835f95c7",
+		sha256: "3903a45d0abd5aed957c591db691c6a5d3f195a69ca1f11ee02bf696caa8603d",
 		files:  []string{"entries.jsonl.gz", "translations.jsonl.gz"},
-		sizes:  []int64{123528, 481514},
+		sizes:  []int64{123528, 495612},
 	},
 }
 
