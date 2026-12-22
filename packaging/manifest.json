@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
   "name": "kyrgyz-mcp",
-  "display_name": "Kyrgyz language tools",
+  "display_name": "Kyrgyz MCP",
   "version": "0.0.0",
   "description": "Kyrgyz language tools: spelling, word forms, transliteration, numbers and dates in words, dictionary",
   "long_description": "Tools for the Kyrgyz language (кыргыз тили) that run on your computer. On the first start the extension downloads language data (1.3 MB) from the project's GitHub page: the morphology of Apertium Kyrgyz (GPL-3.0) and a dictionary from Wiktionary and Wikipedia (CC BY-SA 4.0). You can turn this off in the settings; the other tools work without it. The extension itself sends your texts nowhere and keeps no logs of them. Claude sees them as part of the conversation, as always.",
@@ -10,6 +10,7 @@
   "homepage": "https://kyrgyz-mcp.teit.dev",
   "support": "https://github.com/Teit-Dev/kyrgyz-mcp/issues",
   "license": "Apache-2.0",
+  "icon": "icon.png",
   "keywords": ["kyrgyz", "кыргыз", "spelling", "transliteration", "morphology"],
   "server": {
     "type": "binary",

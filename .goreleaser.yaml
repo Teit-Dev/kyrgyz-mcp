@@ -19,7 +19,7 @@ archives:
     format_overrides:
       - goos: windows
         formats: [zip]
-    files: [LICENSE, NOTICE, README.md, README.ru.md, README.ky.md]
+    files: [LICENSE, NOTICE, THIRD_PARTY_LICENSES, README.md, README.ru.md, README.ky.md]
 
 checksum:
   name_template: checksums.txt
@@ -29,4 +29,5 @@ changelog:
 
 release:
   draft: true
+  replace_existing_draft: true
   prerelease: auto
