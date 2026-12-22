@@ -24,7 +24,7 @@ import (
 )
 
 // Version is the tag of the data branch that this program works with.
-const Version = "data-v1"
+const Version = "data-v2"
 
 const baseURL = "https://raw.githubusercontent.com/Teit-Dev/kyrgyz-mcp/" + Version + "/packages/"
 
@@ -44,14 +44,14 @@ type Package struct {
 var Packages = []Package{
 	{
 		Name: "morphology", About: "analysis and generation of word forms, spelling",
-		Source: "Apertium Kyrgyz", License: "GPL-3.0",
-		sha256: "a5556125641300f7de27c80089c739d27bbdb85594ad6979a448907d9ae43a4c",
+		Source: "Apertium Kyrgyz, with words added by TEIT DEV", License: "GPL-3.0",
+		sha256: "87a2d9d3a077e31840d41a6b4ea4ac7929e67ee3982c3e9f6ad676676c5fcb1a",
 		files:  []string{"analyser.att.gz", "generator.att.gz"},
 	},
 	{
 		Name: "dictionary", About: "dictionary with Russian and English translations",
-		Source: "Wiktionary, extracted by kaikki.org", License: "CC BY-SA 4.0",
-		sha256: "6af600a0233c8dbe1d957ee68aac3f8359e1b0ad680d37df56c09591281996d3",
+		Source: "Wiktionary, extracted by kaikki.org, and the Kyrgyz Wikipedia", License: "CC BY-SA 4.0",
+		sha256: "cb2d7ff5bc60c67eef97239c07caf49ce5b1efc8019eb5e12663c0f70cdd85eb",
 		files:  []string{"entries.jsonl.gz", "translations.jsonl.gz"},
 	},
 }
