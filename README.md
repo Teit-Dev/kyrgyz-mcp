@@ -1,24 +1,30 @@
 # kyrgyz-mcp
 
-**English** · [Русский](README.ru.md)
+**English** · [Кыргызча](README.ky.md) · [Русский](README.ru.md)
 
-Open tools for the Kyrgyz language (кыргыз тили), as an MCP server for AI clients and as plain Go packages. By [TEIT DEV](https://teit.dev), Bishkek.
+Open tools for the Kyrgyz language (кыргыз тили): an MCP server for AI clients and plain Go packages. By [TEIT DEV](https://teit.dev), Bishkek.
 
-Language models often guess at Kyrgyz numerals, case endings and romanization. These tools follow fixed rules, so the result can be checked. Everything runs locally: no keys, no telemetry, no text in the logs.
+Language models often guess at Kyrgyz spelling, word forms and numerals. These tools follow rules and dictionaries, so the result can be checked, and an unknown word is reported as unknown. Everything runs on your computer: no keys, no telemetry, no text in the logs.
 
-> Early version. The reference sets in `testdata/` have been only partly reviewed by a native speaker.
+> Beta. A native speaker has reviewed only a part of the reference sets in `testdata/`.
 
 ## Tools
 
 | Tool | What it does | Example |
 |---|---|---|
 | `ky_transliterate` | Cyrillic ↔ Latin in the scheme you choose | Ысык-Көл → `Ysyk-Köl` |
-| `ky_normalize` | Fixes Latin letters inside Cyrillic words, wrong variants of ө, ү, ң, invisible characters, spaces | `Taлаc` → Талас |
+| `ky_normalize` | Fixes Latin letters inside Cyrillic words, wrong variants of ө, ү, ң, invisible characters, spaces; restores ө, ү, ң on request | `Taлаc` → Талас |
 | `ky_number_to_words` | Cardinals, ordinals, decimals, som and tyiyn | 1500 → бир миң беш жүз |
 | `ky_date_to_words` | Dates in six cases and times, in digits or words | 2027-03-21 → 2027-жылдын 21-марты |
-| `ky_detect_language` | ky, ru, kk, uz, en and the share of each in mixed text | |
+| `ky_detect_language` | ky, ru, kk, uz, en and the share of each in mixed text |  |
+| `ky_analyze`\* | Dictionary form, part of speech, case, number, tense, person | китебимден → китеп |
+| `ky_inflect`\* | Any form of a word, or the whole table | китеп → китептерге |
+| `ky_spellcheck`\* | Finds misspelled words and suggests corrections | онугуу → өнүгүү |
+| `ky_dictionary`\* | Kyrgyz ↔ Russian, English; about 5 000 Kyrgyz words | боштондук → freedom |
 
-Resources: `kyrgyz://alphabet`, `kyrgyz://transliteration`, `kyrgyz://cases`.
+\* Needs the [language data](#language-data).
+
+Resources: `kyrgyz://alphabet`, `kyrgyz://transliteration`, `kyrgyz://cases`. Prompts: `proofread_kyrgyz`, `check_kyrgyz_translation`.
 
 ### Choices are yours
 
@@ -33,13 +39,15 @@ Kyrgyz has no official Latin alphabet; every scheme here is unofficial. Latin to
 
 ## Install
 
-Needs [Go](https://go.dev/dl/) 1.26 or newer:
+**Claude Desktop.** Download `kyrgyz-mcp.mcpb` from the [releases page](https://github.com/Teit-Dev/kyrgyz-mcp/releases) and open it with a double click, then confirm the installation. The language data are downloaded on the first start.
+
+**Program.** Take the archive for your system from the [releases page](https://github.com/Teit-Dev/kyrgyz-mcp/releases), or use [Go](https://go.dev/dl/) 1.26 or newer:
 
 ```sh
-go install github.com/Teit-Dev/kyrgyz-mcp/cmd/kyrgyz-mcp@latest
+go install github.com/Teit-Dev/kyrgyz-mcp/cmd/kyrgyz-mcp@v1.0.0-beta.1
 ```
 
-From a clone of the repository: `go install ./cmd/kyrgyz-mcp`. The program goes to `$(go env GOPATH)/bin`.
+From a clone of the repository: `go install ./cmd/kyrgyz-mcp`. On macOS a program downloaded with a browser is blocked at first. Allow it with `xattr -d com.apple.quarantine kyrgyz-mcp`.
 
 **Claude Code**
 
@@ -54,7 +62,7 @@ claude mcp add kyrgyz -- "$(go env GOPATH)/bin/kyrgyz-mcp"
 command = "/full/path/to/kyrgyz-mcp"
 ```
 
-**Claude Desktop, Cursor** and other clients with a JSON config:
+**Cursor** and other clients with a JSON config:
 
 ```json
 {
@@ -62,6 +70,28 @@ command = "/full/path/to/kyrgyz-mcp"
     "kyrgyz": { "command": "/full/path/to/kyrgyz-mcp" }
   }
 }
+```
+
+### Language data
+
+Four tools need data with licenses of their own, so the data are installed separately (0.8 MB):
+
+```sh
+kyrgyz-mcp data install
+```
+
+| Package | For | Source | License |
+|---|---|---|---|
+| `morphology` | analysis, inflection, spelling | [Apertium Kyrgyz](https://github.com/apertium/apertium-kir) | GPL-3.0 |
+| `dictionary` | dictionary | English and Russian Wiktionary, extracted by [kaikki.org](https://kaikki.org) | CC BY-SA 4.0 |
+
+`kyrgyz-mcp data` shows what is installed and where. The packages and their sources are on the [`data`](https://github.com/Teit-Dev/kyrgyz-mcp/tree/data) branch.
+
+### Docker
+
+```sh
+docker run --rm -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0-beta.1 data install
+docker run --rm -i -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0-beta.1
 ```
 
 ### HTTP
@@ -72,9 +102,23 @@ kyrgyz-mcp serve --addr 127.0.0.1:8080
 
 The endpoint is `/mcp` (Streamable HTTP), the health check is `/healthz`. Set `KYRGYZ_MCP_TOKEN` to require a bearer token, and `--rate` to change the limit per IP address. `kyrgyz-mcp serve -h` lists the flags.
 
+## Quality
+
+Measured on 22 December 2026 with this version of the code and data.
+
+| What | Result |
+|---|---|
+| Words of web texts that the morphology knows (MADLAD-400, 174 million words) | 89.2% |
+| Correct dictionary form among the readings, for known words ([UD Kyrgyz-TueCL](https://github.com/UniversalDependencies/UD_Kyrgyz-TueCL) / [KTMU](https://github.com/UniversalDependencies/UD_Kyrgyz-KTMU)) | 94.2% / 88.1% |
+| о, у, н typed for ө, ү, ң: the first suggestion is right | 99.6% |
+| One random typo in a word: the first suggestion is right / among five | 87.8% / 99.6% |
+| Words of edited texts wrongly or rightly reported as errors (TueCL / KTMU) | 0.7% / 0.5% |
+
+Typos were made artificially in frequent words. Typos that turn a word into another real word (4–8%) cannot be found this way and are not counted.
+
 ## Go packages
 
-`translit`, `normalize`, `numwords`, `datewords` and `langid` work without MCP:
+`translit`, `normalize`, `numwords`, `datewords`, `langid`, `wordfreq`, `spell`, `morph` and `dict` work without MCP:
 
 ```go
 s, err := numwords.Cardinal(1500, numwords.Options{}) // бир миң беш жүз
@@ -87,4 +131,4 @@ Corrections from native speakers matter most. Expected results are plain tables 
 
 ## License
 
-Code: [Apache-2.0](LICENSE). Reference sets in `testdata/`: CC BY 4.0. Sources: [NOTICE](NOTICE).
+Code: [Apache-2.0](LICENSE). Reference sets in `testdata/`: CC BY 4.0. The data packages have their own licenses. Sources: [NOTICE](NOTICE).

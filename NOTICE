@@ -12,7 +12,24 @@ Language data in this repository
 - Numeral, month and function-word lists: written by the project.
 - Reference sets in testdata/: CC BY 4.0, Temirlan Tashtanov / TEIT DEV.
 
-No GPL or CC BY-SA data is included in this repository or in its binaries.
+- Word frequency list (wordfreq/ky.txt.gz): counted by the project on the
+  Kyrgyz part of MADLAD-400 (Kudugunta et al., 2023),
+  https://huggingface.co/datasets/allenai/MADLAD-400, made available under the
+  Open Data Commons Attribution License (ODC-BY),
+  https://opendatacommons.org/licenses/by/1-0/
+- testdata/inflection.tsv lists word forms generated with Apertium Kyrgyz.
+
+Optional data packages
+----------------------
+They are not part of the source code or of the binaries. The user installs them
+separately; their sources are on the "data" branch.
+- morphology: Apertium Kyrgyz, GPL-3.0,
+  https://github.com/apertium/apertium-kir
+- dictionary: English and Russian Wiktionary, CC BY-SA 4.0, extracted by
+  https://kaikki.org with Wiktextract
+
+Used only to measure quality, not included: UD Kyrgyz-KTMU and
+UD Kyrgyz-TueCL (CC BY-SA 4.0).
 
 Go dependencies
 ---------------
