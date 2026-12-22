@@ -1,4 +1,4 @@
-[![Kyrgyz MCP: the Kyrgyz language for Claude, ChatGPT and other AI. The pattern is a shyrdak, a Kyrgyz felt carpet, made of the letters Ү and Ө](docs/kyrgyz-mcp-en.jpg)](https://kyrgyz-mcp.teit.dev/en/)
+[![Kyrgyz MCP: the Kyrgyz language for Claude, ChatGPT and other AI. The pattern is a shyrdak, a Kyrgyz felt carpet, made of the letters Ң, Ү and Ө](docs/kyrgyz-mcp-en.jpg)](https://kyrgyz-mcp.teit.dev/en/)
 
 # Kyrgyz MCP
 
