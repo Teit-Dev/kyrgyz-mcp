@@ -1,0 +1,22 @@
+kyrgyz-mcp
+Copyright 2026 Temirlan Tashtanov / TEIT DEV (https://teit.dev)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+The names "TEIT DEV" and "Teit dev" and their logos are not licensed with it
+(see section 6 of the License).
+
+Language data in this repository
+--------------------------------
+- Transliteration tables: compiled by the project from the published BGN/PCGN
+  and Common Turkic correspondences and from ICAO Doc 9303.
+- Numeral, month and function-word lists: written by the project.
+- Reference sets in testdata/: CC BY 4.0, Temirlan Tashtanov / TEIT DEV.
+
+No GPL or CC BY-SA data is included in this repository or in its binaries.
+
+Go dependencies
+---------------
+- github.com/modelcontextprotocol/go-sdk   Apache-2.0 / MIT
+- github.com/google/jsonschema-go          MIT
+- golang.org/x/text, golang.org/x/time     BSD-3-Clause
+Their transitive dependencies are listed in go.sum.

@@ -1,0 +1,31 @@
+# builds
+/bin/
+/dist/
+/kyrgyz-mcp
+/kyrgyz-mcp.exe
+*.test
+*.out
+
+# secrets
+.env*
+
+# downloaded corpora, dictionaries, models and compiled transducers
+/data/
+/corpora/
+/models/
+*.hfst
+*.hfstol
+*.att
+*.jsonl
+*.gz
+*.zst
+
+# working notes: only product documents are tracked
+*.md
+!/README.md
+!/README.*.md
+!/CONTRIBUTING.md
+
+.DS_Store
+.idea/
+.vscode/
