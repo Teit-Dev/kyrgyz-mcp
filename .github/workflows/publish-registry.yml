@@ -1,4 +1,4 @@
-# Publishes a finished release to the official MCP registry as dev.teit/kyrgyz.
+# Publishes a finished release to the official MCP registry as dev.teit/kyrgyz-mcp.
 # Started by hand. It needs a TXT record on teit.dev and the secret
 # MCP_PRIVATE_KEY in the environment "mcp-registry". Make both once with
 # "go run ./packaging/registrykey".
