@@ -166,6 +166,14 @@ func (m *Morphology) Verb(lemma, tense, person string, negative bool) (Form, err
 			// The usual plural is барышты; барды is correct too.
 			forms = appendNew(m.generate(stem+"<coop>"+neg+tt+pt), forms...)
 		}
+		if negative && tense == "past_definite" {
+			// барган жокмун and барбадым are both correct.
+			s := stem
+			if person == "3pl" {
+				s += "<coop>"
+			}
+			forms = appendNew(forms, m.negativePast(s, person)...)
+		}
 		if len(forms) > 0 {
 			out.Form, out.Variants = forms[0], forms[1:]
 			return out, nil
@@ -186,6 +194,32 @@ func negativeWish(stems []string) []string {
 		}
 	}
 	return nil
+}
+
+// negativePast makes барбадым from барба. The generator gives only барган
+// жокмун, but the rule is regular: the vowels of the ending follow the last one
+// of the stem. A form that the analyser does not accept is left out.
+func (m *Morphology) negativePast(stem, person string) []string {
+	ends := map[string][2]string{ // барбадыңар, келбедиңер, болбодуңар, көрбөдүңөр
+		"а": {"ы", "а"}, "е": {"и", "е"}, "о": {"у", "а"}, "ө": {"ү", "ө"},
+	}
+	var out []string
+	for _, s := range m.generate(stem + "<neg><imp><p2><sg>") {
+		for vowel, e := range ends {
+			if !strings.HasSuffix(s, vowel) {
+				continue
+			}
+			i := e[0]
+			end := map[string]string{
+				"1sg": "м", "2sg": "ң", "2sgp": "ң" + i + "з", "3sg": "", "1pl": "к",
+				"2pl": "ң" + e[1] + "р", "2plp": "ң" + i + "зд" + e[1] + "р", "3pl": "",
+			}[person]
+			if w := s + "д" + i + end; m.Known(w) {
+				out = append(out, w)
+			}
+		}
+	}
+	return out
 }
 
 // Conjugation generates a tense for all persons.

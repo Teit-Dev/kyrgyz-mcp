@@ -89,6 +89,28 @@ func TestLanguageTools(t *testing.T) {
 	}
 }
 
+func TestNegativePast(t *testing.T) {
+	cs := inMemory(t, Config{Data: withData(t)})
+	for _, c := range []struct{ lemma, person, form, variant string }{
+		{"баруу", "1sg", "барган жокмун", "барбадым"},
+		{"баруу", "2plp", "барган жоксуздар", "барбадыңыздар"},
+		{"баруу", "3pl", "барышкан жок", "барышпады"},
+		{"келүү", "2pl", "келген жоксуңар", "келбедиңер"},
+		{"болуу", "1pl", "болгон жокпуз", "болбодук"},
+		{"көрүү", "2pl", "көргөн жоксуңар", "көрбөдүңөр"},
+	} {
+		out, _ := call(t, cs, "ky_inflect", args{"lemma": c.lemma, "kind": "verb", "tense": "past_definite", "person": c.person, "negative": true})
+		f := first(out["forms"])
+		found := false
+		for _, v := range f["variants"].([]any) {
+			found = found || v == c.variant
+		}
+		if f["form"] != c.form || !found {
+			t.Errorf("%v: %v", c, f)
+		}
+	}
+}
+
 // TestInflection compares the forms with testdata/inflection.tsv.
 func TestInflection(t *testing.T) {
 	cs := inMemory(t, Config{Data: withData(t)})
