@@ -45,7 +45,7 @@ var Packages = []Package{
 	{
 		Name: "morphology", About: "analysis and generation of word forms, spelling",
 		Source: "Apertium Kyrgyz, with words added by TEIT DEV", License: "GPL-3.0",
-		sha256: "87a2d9d3a077e31840d41a6b4ea4ac7929e67ee3982c3e9f6ad676676c5fcb1a",
+		sha256: "e6353c6d1e134a3e95bb3b7bef5be02b0b5d392f78efae770186bf000c12f5b0",
 		files:  []string{"analyser.att.gz", "generator.att.gz"},
 	},
 	{
