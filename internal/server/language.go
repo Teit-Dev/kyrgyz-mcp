@@ -82,7 +82,7 @@ type dictionaryOut struct {
 	Found        bool               `json:"found"`
 	Lemma        string             `json:"lemma,omitempty" jsonschema:"dictionary form that was looked up, when it differs from the word"`
 	Entries      []dict.Entry       `json:"entries,omitempty"`
-	Translations []dict.Translation `json:"translations,omitempty" jsonschema:"Russian words with their Kyrgyz translations"`
+	Translations []dict.Translation `json:"translations,omitempty" jsonschema:"Russian and English words with their Kyrgyz translations"`
 	Source       Source             `json:"source"`
 }
 
@@ -123,7 +123,7 @@ func addLanguageTools(s *mcp.Server, c Config) {
 		nil, func(in spellIn) string { return in.Text }, l.spellcheck)
 
 	add(s, c, "ky_dictionary", "Look up a word",
-		"Translate a word between Kyrgyz and Russian or English, with examples when there are any. The dictionary is small: a missing word is not a mistake.",
+		"Translate a word between Kyrgyz and Russian or English, with examples when there are any. The dictionary is not complete: a missing word is not a mistake.",
 		enums{"from": {"ky", "ru", "en"}},
 		func(in dictionaryIn) string { return in.Word }, l.dictionary)
 }
@@ -320,7 +320,7 @@ func (l language) dictionary(in dictionaryIn) (dictionaryOut, error) {
 	case "ru":
 		out.Entries, out.Translations = d.Russian(word)
 	case "en":
-		out.Entries = d.English(word)
+		out.Entries, out.Translations = d.English(word)
 	default:
 		return dictionaryOut{}, errors.New("from must be ky, ru or en")
 	}

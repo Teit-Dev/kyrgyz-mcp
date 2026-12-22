@@ -24,9 +24,10 @@ Optional data packages
 They are not part of the source code or of the binaries. The user installs them
 separately; their sources are on the "data" branch.
 - morphology: Apertium Kyrgyz, GPL-3.0,
-  https://github.com/apertium/apertium-kir
+  https://github.com/apertium/apertium-kir, with words added by the project
 - dictionary: English and Russian Wiktionary, CC BY-SA 4.0, extracted by
-  https://kaikki.org with Wiktextract
+  https://kaikki.org with Wiktextract, and article titles of the Kyrgyz
+  Wikipedia, CC BY-SA 4.0
 
 Used only to measure quality, not included: UD Kyrgyz-KTMU and
 UD Kyrgyz-TueCL (CC BY-SA 4.0).

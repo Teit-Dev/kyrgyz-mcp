@@ -4,9 +4,9 @@
 
 Open tools for the Kyrgyz language (кыргыз тили): an MCP server for AI clients and plain Go packages. By [TEIT DEV](https://teit.dev), Bishkek.
 
-Language models often guess at Kyrgyz spelling, word forms and numerals. These tools follow rules and dictionaries, so the result can be checked, and an unknown word is reported as unknown. Everything runs on your computer: no keys, no telemetry, no text in the logs.
+Language models often guess at Kyrgyz spelling, word forms and numerals. These tools follow rules and dictionaries, so the result can be checked, and an unknown word is reported as unknown. The server runs on your computer: no keys, no telemetry, no text in the logs. Only your AI client sees the texts, as it does in any chat.
 
-> Beta. A native speaker has reviewed only a part of the reference sets in `testdata/`.
+> A native speaker has reviewed a part of the numbers and times. Word forms come from Apertium and have been checked against annotated texts, not word by word: tell us about mistakes.
 
 ## Tools
 
@@ -20,7 +20,7 @@ Language models often guess at Kyrgyz spelling, word forms and numerals. These t
 | `ky_analyze`\* | Dictionary form, part of speech, case, number, tense, person | китебимден → китеп |
 | `ky_inflect`\* | Any form of a word, or the whole table | китеп → китептерге |
 | `ky_spellcheck`\* | Finds misspelled words and suggests corrections | онугуу → өнүгүү |
-| `ky_dictionary`\* | Kyrgyz ↔ Russian, English; about 5 000 Kyrgyz words | боштондук → freedom |
+| `ky_dictionary`\* | Kyrgyz ↔ Russian, English; about 17 000 words and phrases | боштондук → freedom |
 
 \* Needs the [language data](#language-data).
 
@@ -44,7 +44,7 @@ Kyrgyz has no official Latin alphabet; every scheme here is unofficial. Latin to
 **Program.** Take the archive for your system from the [releases page](https://github.com/Teit-Dev/kyrgyz-mcp/releases), or use [Go](https://go.dev/dl/) 1.26 or newer:
 
 ```sh
-go install github.com/Teit-Dev/kyrgyz-mcp/cmd/kyrgyz-mcp@v1.0.0-beta.1
+go install github.com/Teit-Dev/kyrgyz-mcp/cmd/kyrgyz-mcp@v1.0.0
 ```
 
 From a clone of the repository: `go install ./cmd/kyrgyz-mcp`. On macOS a program downloaded with a browser is blocked at first. Allow it with `xattr -d com.apple.quarantine kyrgyz-mcp`.
@@ -62,6 +62,8 @@ claude mcp add kyrgyz -- "$(go env GOPATH)/bin/kyrgyz-mcp"
 command = "/full/path/to/kyrgyz-mcp"
 ```
 
+**ChatGPT** desktop app: Settings → MCP servers → add a server of type STDIO with the same path.
+
 **Cursor** and other clients with a JSON config:
 
 ```json
@@ -74,7 +76,7 @@ command = "/full/path/to/kyrgyz-mcp"
 
 ### Language data
 
-Four tools need data with licenses of their own, so the data are installed separately (0.8 MB):
+Four tools need data with licenses of their own, so the data are installed separately (1.3 MB):
 
 ```sh
 kyrgyz-mcp data install
@@ -83,15 +85,15 @@ kyrgyz-mcp data install
 | Package | For | Source | License |
 |---|---|---|---|
 | `morphology` | analysis, inflection, spelling | [Apertium Kyrgyz](https://github.com/apertium/apertium-kir) | GPL-3.0 |
-| `dictionary` | dictionary | English and Russian Wiktionary, extracted by [kaikki.org](https://kaikki.org) | CC BY-SA 4.0 |
+| `dictionary` | dictionary | English and Russian Wiktionary, extracted by [kaikki.org](https://kaikki.org); titles of the Kyrgyz Wikipedia | CC BY-SA 4.0 |
 
 `kyrgyz-mcp data` shows what is installed and where. The packages and their sources are on the [`data`](https://github.com/Teit-Dev/kyrgyz-mcp/tree/data) branch.
 
 ### Docker
 
 ```sh
-docker run --rm -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0-beta.1 data install
-docker run --rm -i -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0-beta.1
+docker run --rm -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0 data install
+docker run --rm -i -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0
 ```
 
 ### HTTP
@@ -108,11 +110,12 @@ Measured on 22 December 2026 with this version of the code and data.
 
 | What | Result |
 |---|---|
-| Words of web texts that the morphology knows (MADLAD-400, 174 million words) | 89.2% |
-| Correct dictionary form among the readings, for known words ([UD Kyrgyz-TueCL](https://github.com/UniversalDependencies/UD_Kyrgyz-TueCL) / [KTMU](https://github.com/UniversalDependencies/UD_Kyrgyz-KTMU)) | 94.2% / 88.1% |
-| о, у, н typed for ө, ү, ң: the first suggestion is right | 99.6% |
-| One random typo in a word: the first suggestion is right / among five | 87.8% / 99.6% |
-| Words of edited texts wrongly or rightly reported as errors (TueCL / KTMU) | 0.7% / 0.5% |
+| Words of web texts that the morphology knows (MADLAD-400, 174 million words) | 94.1% |
+| Words of edited texts that the morphology knows (TueCL / KTMU); these texts were not used to add words | 92.8% / 94.3% |
+| Correct dictionary form among the readings, for known words ([UD Kyrgyz-TueCL](https://github.com/UniversalDependencies/UD_Kyrgyz-TueCL) / [KTMU](https://github.com/UniversalDependencies/UD_Kyrgyz-KTMU)) | 97.3% / 87.1% |
+| о, у, н typed for ө, ү, ң: the first suggestion is right | 98.4% |
+| One random typo in a word: the first suggestion is right / among five | 85.1% / 96.1% |
+| Words of edited texts wrongly or rightly reported as errors (TueCL / KTMU) | 0.6% / 0.4% |
 
 Typos were made artificially in frequent words. Typos that turn a word into another real word (4–8%) cannot be found this way and are not counted.
 
