@@ -1,6 +1,7 @@
 # builds
 /bin/
 /dist/
+/site/dist/
 /kyrgyz-mcp
 /kyrgyz-mcp.exe
 *.test
@@ -26,6 +27,7 @@
 !/README.md
 !/README.*.md
 !/CONTRIBUTING.md
+!/site/README.md
 
 .DS_Store
 .idea/
