@@ -1,0 +1,281 @@
+# lemma	kind	number or tense	case or person	possessor or polarity	form
+# License: CC BY 4.0. Status: NOT yet reviewed by a native speaker.
+# The forms were generated with Apertium Kyrgyz.
+китеп	noun	singular	nominative		китеп
+китеп	noun	singular	genitive		китептин
+китеп	noun	singular	dative		китепке
+китеп	noun	singular	accusative		китепти
+китеп	noun	singular	locative		китепте
+китеп	noun	singular	ablative		китептен
+китеп	noun	plural	nominative		китептер
+китеп	noun	plural	genitive		китептердин
+китеп	noun	plural	dative		китептерге
+китеп	noun	plural	accusative		китептерди
+китеп	noun	plural	locative		китептерде
+китеп	noun	plural	ablative		китептерден
+бала	noun	singular	nominative		бала
+бала	noun	singular	genitive		баланын
+бала	noun	singular	dative		балага
+бала	noun	singular	accusative		баланы
+бала	noun	singular	locative		балада
+бала	noun	singular	ablative		баладан
+бала	noun	plural	nominative		балдар
+бала	noun	plural	genitive		балдардын
+бала	noun	plural	dative		балдарга
+бала	noun	plural	accusative		балдарды
+бала	noun	plural	locative		балдарда
+бала	noun	plural	ablative		балдардан
+көл	noun	singular	nominative		көл
+көл	noun	singular	genitive		көлдүн
+көл	noun	singular	dative		көлгө
+көл	noun	singular	accusative		көлдү
+көл	noun	singular	locative		көлдө
+көл	noun	singular	ablative		көлдөн
+көл	noun	plural	nominative		көлдөр
+көл	noun	plural	genitive		көлдөрдүн
+көл	noun	plural	dative		көлдөргө
+көл	noun	plural	accusative		көлдөрдү
+көл	noun	plural	locative		көлдөрдө
+көл	noun	plural	ablative		көлдөрдөн
+дос	noun	singular	nominative		дос
+дос	noun	singular	genitive		достун
+дос	noun	singular	dative		доско
+дос	noun	singular	accusative		досту
+дос	noun	singular	locative		досто
+дос	noun	singular	ablative		достон
+дос	noun	plural	nominative		достор
+дос	noun	plural	genitive		достордун
+дос	noun	plural	dative		досторго
+дос	noun	plural	accusative		досторду
+дос	noun	plural	locative		достордо
+дос	noun	plural	ablative		достордон
+Бишкек	noun	singular	nominative		Бишкек
+Бишкек	noun	singular	genitive		Бишкектин
+Бишкек	noun	singular	dative		Бишкекке
+Бишкек	noun	singular	accusative		Бишкекти
+Бишкек	noun	singular	locative		Бишкекте
+Бишкек	noun	singular	ablative		Бишкектен
+Бишкек	noun	plural	nominative		Бишкектер
+Бишкек	noun	plural	genitive		Бишкектердин
+Бишкек	noun	plural	dative		Бишкектерге
+Бишкек	noun	plural	accusative		Бишкектерди
+Бишкек	noun	plural	locative		Бишкектерде
+Бишкек	noun	plural	ablative		Бишкектерден
+китеп	noun	singular	nominative	1sg	китебим
+китеп	noun	singular	genitive	1sg	китебимдин
+китеп	noun	singular	dative	1sg	китебиме
+китеп	noun	singular	accusative	1sg	китебимди
+китеп	noun	singular	locative	1sg	китебимде
+китеп	noun	singular	ablative	1sg	китебимден
+китеп	noun	plural	nominative	1sg	китептерим
+китеп	noun	plural	genitive	1sg	китептеримдин
+китеп	noun	plural	dative	1sg	китептериме
+китеп	noun	plural	accusative	1sg	китептеримди
+китеп	noun	plural	locative	1sg	китептеримде
+китеп	noun	plural	ablative	1sg	китептеримден
+бала	noun	singular	nominative	3	баласы
+бала	noun	singular	genitive	3	баласынын
+бала	noun	singular	dative	3	баласына
+бала	noun	singular	accusative	3	баласын
+бала	noun	singular	locative	3	баласында
+бала	noun	singular	ablative	3	баласынан
+бала	noun	plural	nominative	3	балдары
+бала	noun	plural	genitive	3	балдарынын
+бала	noun	plural	dative	3	балдарына
+бала	noun	plural	accusative	3	балдарын
+бала	noun	plural	locative	3	балдарында
+бала	noun	plural	ablative	3	балдарынан
+үй	noun	singular	nominative	2sgp	үйүңүз
+үй	noun	singular	genitive	2sgp	үйүңүздүн
+үй	noun	singular	dative	2sgp	үйүңүзгө
+үй	noun	singular	accusative	2sgp	үйүңүздү
+үй	noun	singular	locative	2sgp	үйүңүздө
+үй	noun	singular	ablative	2sgp	үйүңүздөн
+үй	noun	plural	nominative	2sgp	үйлөрүңүз
+үй	noun	plural	genitive	2sgp	үйлөрүңүздүн
+үй	noun	plural	dative	2sgp	үйлөрүңүзгө
+үй	noun	plural	accusative	2sgp	үйлөрүңүздү
+үй	noun	plural	locative	2sgp	үйлөрүңүздө
+үй	noun	plural	ablative	2sgp	үйлөрүңүздөн
+мен	noun	singular	nominative		мен
+мен	noun	singular	genitive		менин
+мен	noun	singular	dative		мага
+мен	noun	singular	accusative		мени
+мен	noun	singular	locative		менде
+мен	noun	singular	ablative		менден
+баруу	verb	present	1sg		барам
+баруу	verb	present	2sg		барасың
+баруу	verb	present	2sgp		барасыз
+баруу	verb	present	3sg		барат
+баруу	verb	present	1pl		барабыз
+баруу	verb	present	2pl		барасыңар
+баруу	verb	present	2plp		барасыздар
+баруу	verb	present	3pl		барышат
+баруу	verb	present	1sg	negative	барбайм
+баруу	verb	present	2sg	negative	барбайсың
+баруу	verb	present	2sgp	negative	барбайсыз
+баруу	verb	present	3sg	negative	барбайт
+баруу	verb	present	1pl	negative	барбайбыз
+баруу	verb	present	2pl	negative	барбайсыңар
+баруу	verb	present	2plp	negative	барбайсыздар
+баруу	verb	present	3pl	negative	барышпайт
+баруу	verb	past_definite	1sg		бардым
+баруу	verb	past_definite	2sg		бардың
+баруу	verb	past_definite	2sgp		бардыңыз
+баруу	verb	past_definite	3sg		барды
+баруу	verb	past_definite	1pl		бардык
+баруу	verb	past_definite	2pl		бардыңар
+баруу	verb	past_definite	2plp		бардыңыздар
+баруу	verb	past_definite	3pl		барышты
+баруу	verb	past_definite	1sg	negative	барган жокмун
+баруу	verb	past_definite	2sg	negative	барган жоксуң
+баруу	verb	past_definite	2sgp	negative	барган жоксуз
+баруу	verb	past_definite	3sg	negative	барган жок
+баруу	verb	past_definite	1pl	negative	барган жокпуз
+баруу	verb	past_definite	2pl	negative	барган жоксуңар
+баруу	verb	past_definite	2plp	negative	барган жоксуздар
+баруу	verb	past_definite	3pl	negative	барышкан жок
+баруу	verb	past	1sg		барганмын
+баруу	verb	past	2sg		баргансың
+баруу	verb	past	2sgp		баргансыз
+баруу	verb	past	3sg		барган
+баруу	verb	past	1pl		барганбыз
+баруу	verb	past	2pl		баргансыңар
+баруу	verb	past	2plp		баргансыздар
+баруу	verb	past	3pl		барышкан
+баруу	verb	past	1sg	negative	барган эмесмин
+баруу	verb	past	2sg	negative	барган эмессиң
+баруу	verb	past	2sgp	negative	барган эмессиз
+баруу	verb	past	3sg	negative	барган эмес
+баруу	verb	past	1pl	negative	барган эмеспиз
+баруу	verb	past	2pl	negative	барган эмессиңер
+баруу	verb	past	2plp	negative	барган эмессиздер
+баруу	verb	past	3pl	negative	барышкан эмес
+баруу	verb	past_habitual	1sg		барчумун
+баруу	verb	past_habitual	2sg		барчусуң
+баруу	verb	past_habitual	2sgp		барчусуз
+баруу	verb	past_habitual	3sg		барчу
+баруу	verb	past_habitual	1pl		барчубуз
+баруу	verb	past_habitual	2pl		барчусуңар
+баруу	verb	past_habitual	2plp		барчусуздар
+баруу	verb	past_habitual	3pl		барышчу
+баруу	verb	past_habitual	1sg	negative	барчу эмесмин
+баруу	verb	past_habitual	2sg	negative	барчу эмессиң
+баруу	verb	past_habitual	2sgp	negative	барчу эмессиз
+баруу	verb	past_habitual	3sg	negative	барчу эмес
+баруу	verb	past_habitual	1pl	negative	барчу эмеспиз
+баруу	verb	past_habitual	2pl	negative	барчу эмессиңер
+баруу	verb	past_habitual	2plp	negative	барчу эмессиздер
+баруу	verb	past_habitual	3pl	negative	барышчу эмес
+баруу	verb	past_evidential	1sg		барыптырмын
+баруу	verb	past_evidential	2sg		барыптырсың
+баруу	verb	past_evidential	2sgp		барыптырсыз
+баруу	verb	past_evidential	3sg		барыптыр
+баруу	verb	past_evidential	1pl		барыптырбыз
+баруу	verb	past_evidential	2pl		барыптырсыңар
+баруу	verb	past_evidential	2plp		барыптырсыздар
+баруу	verb	past_evidential	3pl		барышыптыр
+баруу	verb	past_evidential	1sg	negative	барбаптырмын
+баруу	verb	past_evidential	2sg	negative	барбаптырсың
+баруу	verb	past_evidential	2sgp	negative	барбаптырсыз
+баруу	verb	past_evidential	3sg	negative	барбаптыр
+баруу	verb	past_evidential	1pl	negative	барбаптырбыз
+баруу	verb	past_evidential	2pl	negative	барбаптырсыңар
+баруу	verb	past_evidential	2plp	negative	барбаптырсыздар
+баруу	verb	past_evidential	3pl	negative	барышпаптыр
+баруу	verb	future	1sg		барармын
+баруу	verb	future	2sg		барарсың
+баруу	verb	future	2sgp		барарсыз
+баруу	verb	future	3sg		барар
+баруу	verb	future	1pl		барарбыз
+баруу	verb	future	2pl		барарсыңар
+баруу	verb	future	2plp		барарсыздар
+баруу	verb	future	3pl		барышар
+баруу	verb	future	1sg	negative	барбасмын
+баруу	verb	future	2sg	negative	барбассың
+баруу	verb	future	2sgp	negative	барбассыз
+баруу	verb	future	3sg	negative	барбас
+баруу	verb	future	1pl	negative	барбаспыз
+баруу	verb	future	2pl	negative	барбассыңар
+баруу	verb	future	2plp	negative	барбассыздар
+баруу	verb	future	3pl	negative	барышпас
+баруу	verb	conditional	1sg		барсам
+баруу	verb	conditional	2sg		барсаң
+баруу	verb	conditional	2sgp		барсаңыз
+баруу	verb	conditional	3sg		барса
+баруу	verb	conditional	1pl		барсак
+баруу	verb	conditional	2pl		барсаңар
+баруу	verb	conditional	2plp		барсаңыздар
+баруу	verb	conditional	3pl		барышса
+баруу	verb	conditional	1sg	negative	барбасам
+баруу	verb	conditional	2sg	negative	барбасаң
+баруу	verb	conditional	2sgp	negative	барбасаңыз
+баруу	verb	conditional	3sg	negative	барбаса
+баруу	verb	conditional	1pl	negative	барбасак
+баруу	verb	conditional	2pl	negative	барбасаңар
+баруу	verb	conditional	2plp	negative	барбасаңыздар
+баруу	verb	conditional	3pl	negative	барышпаса
+баруу	verb	imperative	1sg		барайын
+баруу	verb	imperative	2sg		бар
+баруу	verb	imperative	2sgp		барыңыз
+баруу	verb	imperative	3sg		барсын
+баруу	verb	imperative	1pl		баралы
+баруу	verb	imperative	2pl		баргыла
+баруу	verb	imperative	2plp		барыңыздар
+баруу	verb	imperative	3pl		барсын
+баруу	verb	imperative	1sg	negative	барбайын
+баруу	verb	imperative	2sg	negative	барба
+баруу	verb	imperative	2sgp	negative	барбаңыз
+баруу	verb	imperative	3sg	negative	барбасын
+баруу	verb	imperative	1pl	negative	барбайлы
+баруу	verb	imperative	2pl	negative	барбагыла
+баруу	verb	imperative	2plp	negative	барбаңыздар
+баруу	verb	imperative	3pl	negative	барбасын
+көрүү	verb	present	1sg		көрөм
+көрүү	verb	present	2sg		көрөсүң
+көрүү	verb	present	2sgp		көрөсүз
+көрүү	verb	present	3sg		көрөт
+көрүү	verb	present	1pl		көрөбүз
+көрүү	verb	present	2pl		көрөсүңөр
+көрүү	verb	present	2plp		көрөсүздөр
+көрүү	verb	present	3pl		көрүшөт
+көрүү	verb	present	1sg	negative	көрбөйм
+көрүү	verb	present	2sg	negative	көрбөйсүң
+көрүү	verb	present	2sgp	negative	көрбөйсүз
+көрүү	verb	present	3sg	negative	көрбөйт
+көрүү	verb	present	1pl	negative	көрбөйбүз
+көрүү	verb	present	2pl	negative	көрбөйсүңөр
+көрүү	verb	present	2plp	negative	көрбөйсүздөр
+көрүү	verb	present	3pl	negative	көрүшпөйт
+көрүү	verb	past_definite	1sg		көрдүм
+көрүү	verb	past_definite	2sg		көрдүң
+көрүү	verb	past_definite	2sgp		көрдүңүз
+көрүү	verb	past_definite	3sg		көрдү
+көрүү	verb	past_definite	1pl		көрдүк
+көрүү	verb	past_definite	2pl		көрдүңөр
+көрүү	verb	past_definite	2plp		көрдүңүздөр
+көрүү	verb	past_definite	3pl		көрүштү
+көрүү	verb	past_definite	1sg	negative	көргөн жокмун
+көрүү	verb	past_definite	2sg	negative	көргөн жоксуң
+көрүү	verb	past_definite	2sgp	negative	көргөн жоксуз
+көрүү	verb	past_definite	3sg	negative	көргөн жок
+көрүү	verb	past_definite	1pl	negative	көргөн жокпуз
+көрүү	verb	past_definite	2pl	negative	көргөн жоксуңар
+көрүү	verb	past_definite	2plp	negative	көргөн жоксуздар
+көрүү	verb	past_definite	3pl	negative	көрүшкөн жок
+көрүү	verb	imperative	1sg		көрөйүн
+көрүү	verb	imperative	2sg		көр
+көрүү	verb	imperative	2sgp		көрүңүз
+көрүү	verb	imperative	3sg		көрсүн
+көрүү	verb	imperative	1pl		көрөлү
+көрүү	verb	imperative	2pl		көргүлө
+көрүү	verb	imperative	2plp		көрүңүздөр
+көрүү	verb	imperative	3pl		көрсүн
+көрүү	verb	imperative	1sg	negative	көрбөйүн
+көрүү	verb	imperative	2sg	negative	көрбө
+көрүү	verb	imperative	2sgp	negative	көрбөңүз
+көрүү	verb	imperative	3sg	negative	көрбөсүн
+көрүү	verb	imperative	1pl	negative	көрбөйлү
+көрүү	verb	imperative	2pl	negative	көрбөгүлө
+көрүү	verb	imperative	2plp	negative	көрбөңүздөр
+көрүү	verb	imperative	3pl	negative	көрбөсүн

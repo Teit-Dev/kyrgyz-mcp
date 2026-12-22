@@ -50,8 +50,8 @@ func TestTools(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(list.Tools) != 5 {
-		t.Errorf("got %d tools, want 5", len(list.Tools))
+	if len(list.Tools) != 9 {
+		t.Errorf("got %d tools, want 9", len(list.Tools))
 	}
 	for _, tool := range list.Tools {
 		if tool.OutputSchema == nil || tool.Description == "" || !tool.Annotations.ReadOnlyHint {

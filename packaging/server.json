@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.teit/kyrgyz",
+  "title": "Kyrgyz language tools",
+  "description": "Kyrgyz: spelling, word forms, transliteration, numbers and dates in words, dictionary",
+  "version": "0.0.0",
+  "websiteUrl": "https://github.com/Teit-Dev/kyrgyz-mcp",
+  "repository": { "url": "https://github.com/Teit-Dev/kyrgyz-mcp", "source": "github" },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "",
+      "fileSha256": "",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

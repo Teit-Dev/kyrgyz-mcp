@@ -18,6 +18,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/Teit-Dev/kyrgyz-mcp/internal/data"
 	"github.com/Teit-Dev/kyrgyz-mcp/internal/server"
 )
 
@@ -29,6 +30,7 @@ const usage = `kyrgyz-mcp: Kyrgyz language tools for MCP clients
 Usage:
   kyrgyz-mcp [stdio] [flags]   serve one local client over stdin/stdout (default)
   kyrgyz-mcp serve [flags]     serve over Streamable HTTP at /mcp
+  kyrgyz-mcp data              show, install or remove the optional data packages
   kyrgyz-mcp version
 
 Run "kyrgyz-mcp stdio -h" or "kyrgyz-mcp serve -h" for flags.
@@ -58,6 +60,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 
 	switch command {
 	case "stdio", "serve":
+	case "data":
+		return runData(ctx, args, stdout, stderr)
 	case "version":
 		fmt.Fprintln(stdout, buildVersion())
 		return nil
@@ -83,12 +87,19 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return errors.New("-max-chars must be positive and -rate must not be negative")
 	}
 
-	cfg := server.Config{Version: buildVersion(), MaxChars: *maxChars}
+	dir, err := data.DefaultDir()
+	if err != nil {
+		return err
+	}
+	cfg := server.Config{Version: buildVersion(), MaxChars: *maxChars, Data: &data.Store{Dir: dir}}
 	log := slog.New(slog.NewTextHandler(stderr, nil))
 	if *verbose {
 		cfg.Logger = log
 	}
 	s := server.New(cfg)
+	if auto := os.Getenv("KYRGYZ_MCP_AUTO_DATA"); auto == "true" || auto == "1" {
+		go installMissing(ctx, cfg.Data, log)
+	}
 	if command == "stdio" {
 		err := s.Run(ctx, &mcp.StdioTransport{})
 		if ctx.Err() != nil {
