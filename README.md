@@ -2,7 +2,7 @@
 
 **English** · [Кыргызча](README.ky.md) · [Русский](README.ru.md)
 
-Open tools for the Kyrgyz language (кыргыз тили): an MCP server for AI clients and plain Go packages. By [TEIT DEV](https://teit.dev), Bishkek.
+Open tools for the Kyrgyz language (кыргыз тили): an MCP server for AI clients and plain Go packages. Try it and see how to install it: [kyrgyz-mcp.teit.dev](https://kyrgyz-mcp.teit.dev/en/). By [TEIT DEV](https://teit.dev), Bishkek.
 
 Language models often guess at Kyrgyz spelling, word forms and numerals. These tools follow rules and dictionaries, so the result can be checked, and an unknown word is reported as unknown. The server runs on your computer: no keys, no telemetry, no text in the logs. Only your AI client sees the texts, as it does in any chat.
 
