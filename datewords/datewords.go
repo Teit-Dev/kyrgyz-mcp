@@ -45,7 +45,8 @@ type Options struct {
 	Case    Case
 	OmitOne bool // see numwords.Options
 	// Spoken gives times in Words the everyday form: "саат тогуздан беш мүнөт
-	// өттү" instead of "саат тогуз беш мүнөт", "түн ортосу" for midnight.
+	// өттү" instead of "саат тогуз беш мүнөт", "саат он төрт жарым" for 14:30,
+	// "түн ортосу" for midnight.
 	Spoken bool
 }
 
@@ -129,6 +130,9 @@ func spokenTime(hour, minute int) string {
 			return "түн ортосу"
 		}
 		return "саат " + h
+	}
+	if minute == 30 && hour > 0 {
+		return "саат " + h + " жарым"
 	}
 	m, _ := numwords.Cardinal(int64(minute), numwords.Options{})
 	from := "түн ортосунан"
