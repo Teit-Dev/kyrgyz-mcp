@@ -6,7 +6,7 @@ Open tools for the Kyrgyz language (кыргыз тили), as an MCP server for
 
 Language models often guess at Kyrgyz numerals, case endings and romanization. These tools follow fixed rules, so the result can be checked. Everything runs locally: no keys, no telemetry, no text in the logs.
 
-> Early version. The reference sets in `testdata/` have not been reviewed by a native speaker yet.
+> Early version. The reference sets in `testdata/` have been only partly reviewed by a native speaker.
 
 ## Tools
 
@@ -27,6 +27,7 @@ Resources: `kyrgyz://alphabet`, `kyrgyz://transliteration`, `kyrgyz://cases`.
 | Latin scheme | `bgn_pcgn` | `common_turkic`, `passport` (ICAO Doc 9303, for tickets and forms) |
 | 1500 in words | бир миң беш жүз | `omit_one`: миң беш жүз |
 | Dates | `numeric` | `words`: эки миң жыйырма жетинчи жылдын жыйырма биринчи марты |
+| 09:05 in words | саат тогуз беш мүнөт | `spoken`: саат тогуздан беш мүнөт өттү |
 
 Kyrgyz has no official Latin alphabet; every scheme here is unofficial. Latin to Cyrillic is a best guess, and each uncertain place is listed in `ambiguities`.
 
@@ -82,7 +83,7 @@ l := translit.ToLatin("Ысык-Көл", translit.BGN)       // Ysyk-Köl
 
 ## Contributing
 
-Corrections from native speakers matter most. Expected results are plain tables in [`testdata/`](testdata): change a line there and open a pull request, no Go needed. Branch from `develop`, one feature per branch, and run `go vet ./... && go test ./...`.
+Corrections from native speakers matter most. Expected results are plain tables in [`testdata/`](testdata): change a line there and open a pull request, no Go needed. Branch from `main`, one feature per branch, and run `go vet ./... && go test ./...`.
 
 ## License
 

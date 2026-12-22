@@ -1,8 +1,9 @@
 # number	cardinal	ordinal
-# License: CC BY 4.0. Status: NOT yet reviewed by a native speaker.
+# License: CC BY 4.0. Status: partly reviewed by a native speaker, see below.
 # Cross-checked with the Unicode CLDR spell-out rules for ky. Deliberate differences:
 #   1. a round 100, 1000, ... keeps "бир" (CLDR: жүз, миң)
 #   2. "миңинчи" (CLDR: "миңиңчи")
+# Both were confirmed by a native speaker on 2026-12-22.
 0	нөл	нөлүнчү
 1	бир	биринчи
 2	эки	экинчи
