@@ -97,6 +97,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		cfg.Logger = log
 	}
 	s := server.New(cfg)
+	if auto := os.Getenv("KYRGYZ_MCP_AUTO_DATA"); auto == "true" || auto == "1" {
+		go installMissing(ctx, cfg.Data, log)
+	}
 	if command == "stdio" {
 		err := s.Run(ctx, &mcp.StdioTransport{})
 		if ctx.Err() != nil {
