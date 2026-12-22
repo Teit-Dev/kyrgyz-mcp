@@ -216,6 +216,30 @@ func TestLimits(t *testing.T) {
 	}
 }
 
+// A proxy on the same machine passes the public name on.
+func TestBehindProxy(t *testing.T) {
+	for token, want := range map[string]int{"secret": http.StatusOK, "": http.StatusForbidden} {
+		ts := httptest.NewServer(Handler(New(Config{}), HTTPConfig{Token: token}))
+		r, err := http.NewRequest(http.MethodPost, ts.URL+"/mcp", strings.NewReader(ping))
+		if err != nil {
+			t.Fatal(err)
+		}
+		r.Host = "mcp.example.com"
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Accept", "application/json, text/event-stream")
+		r.Header.Set("Authorization", "Bearer "+token)
+		res, err := http.DefaultClient.Do(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = res.Body.Close()
+		if res.StatusCode != want {
+			t.Errorf("token %q: got %d, want %d", token, res.StatusCode, want)
+		}
+		ts.Close()
+	}
+}
+
 // Clients that send nothing after the headers must not take the slots.
 func TestSlowClients(t *testing.T) {
 	ts := httptest.NewServer(Handler(New(Config{}), HTTPConfig{PerMinute: 1000}))

@@ -28,9 +28,14 @@ type HTTPConfig struct {
 
 // Handler serves MCP over Streamable HTTP at /mcp and a health check at /healthz.
 func Handler(s *mcp.Server, c HTTPConfig) http.Handler {
+	token := strings.TrimSpace(c.Token)
 	var h http.Handler = mcp.NewStreamableHTTPHandler(
 		func(*http.Request) *mcp.Server { return s },
-		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, MaxRequestBodyBytes: maxBody})
+		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, MaxRequestBodyBytes: maxBody,
+			// The SDK refuses a foreign Host on a loopback address, because a web page
+			// could reach the server that way. A page does not know the token, and a
+			// proxy on the same machine sends the public name.
+			DisableLocalhostProtection: token != ""})
 	h = http.NewCrossOriginProtection().Handler(h)
 	slots := 4 * runtime.GOMAXPROCS(0)
 	h = atMost(slots, h)
@@ -45,7 +50,7 @@ func Handler(s *mcp.Server, c HTTPConfig) http.Handler {
 		return (&limiter{perMinute: c.PerMinute, seen: map[string]*visitor{}}).wrap(h)
 	}
 	h = limit(h)
-	if token := strings.TrimSpace(c.Token); token != "" {
+	if token != "" {
 		// Requests without the token have their own limit. Behind one proxy
 		// everybody has the same address, and strangers must not lock users out.
 		h = requireToken(token, h, limit(http.HandlerFunc(unauthorized)))
