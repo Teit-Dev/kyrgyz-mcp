@@ -53,7 +53,7 @@ func Parse(name string) (Scheme, error) {
 	case BGN, Turkic, Passport:
 		return s, nil
 	}
-	return "", fmt.Errorf("unknown scheme %q: use %s, %s or %s", name, BGN, Turkic, Passport)
+	return "", fmt.Errorf("%w %q: use %s, %s or %s", ErrUnknownScheme, name, BGN, Turkic, Passport)
 }
 
 // Alphabet is the Kyrgyz Cyrillic alphabet, 36 letters.
@@ -99,9 +99,13 @@ type Pair struct {
 	Latin    string `json:"latin"`
 }
 
-// Table returns the lower-case letter table of a scheme in alphabet order.
+// Table returns the lower-case letter table of a scheme in alphabet order, or
+// nil for an unknown scheme.
 func Table(s Scheme) []Pair {
 	t := tables[s]
+	if t == nil {
+		return nil
+	}
 	out := make([]Pair, 0, len(t))
 	for _, r := range Alphabet {
 		out = append(out, Pair{string(r), t[r]})
