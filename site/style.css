@@ -13,7 +13,8 @@ h1{font-size:clamp(2.4rem,5.4vw,4.25rem);line-height:1.04;font-weight:800;letter
 h2{font-size:clamp(1.75rem,3.2vw,2.5rem);line-height:1.12;font-weight:800;letter-spacing:-.025em}
 h3{font-size:1.1875rem;line-height:1.35;font-weight:700}
 button,textarea{font:inherit}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.try :focus-visible,footer :focus-visible{outline-color:var(--gold)}
 .wrap{max-width:72rem;margin:0 auto;padding:0 clamp(1.25rem,4vw,2.5rem)}
 .lead{font-size:1.1875rem;max-width:36rem}
 .top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-top:1.25rem;padding-bottom:1.25rem}
@@ -32,7 +33,7 @@ button,textarea{font:inherit}
 .btn:hover{background:var(--ink)}
 .gold{background:var(--gold);color:var(--ink)}
 .gold:hover{background:#F6CB5F}
-.gold:disabled{opacity:.6;cursor:progress}
+.gold[aria-disabled=true]{opacity:.6;cursor:progress}
 .more{font-weight:600}
 .try{background:var(--deep);color:#D9E6FF;padding:4.5rem 0}
 .try h2{color:#fff}
@@ -48,6 +49,7 @@ button,textarea{font:inherit}
 .out .big{color:#fff;font-size:1.3125rem;line-height:1.5;overflow-wrap:anywhere}
 .out p+p{margin-top:.35rem}
 .out del{color:#9DB6E3;text-decoration-thickness:2px}
+.out del{user-select:none}
 .out ins{color:var(--gold);font-weight:700;text-decoration:none}
 .wait{animation:wait 1.2s ease-in-out infinite alternate}
 @keyframes wait{to{opacity:.45}}
@@ -57,12 +59,13 @@ button,textarea{font:inherit}
 .pick{display:grid;border-left:1px solid var(--line)}
 .pick button{text-align:left;background:none;border:0;border-left:4px solid transparent;margin-left:-1px;cursor:pointer;padding:.6rem 1rem;color:var(--text);font-weight:600}
 .pick button:hover{color:var(--blue)}
-.pick [aria-selected=true]{border-color:var(--gold);color:var(--ink)}
+.pick [aria-selected=true]{border-color:var(--blue);color:var(--ink)}
 .pick small{font-size:.875rem;font-weight:500;color:var(--blue);margin-left:.4rem}
 .steps{padding-left:1.6rem;display:grid;gap:1.1rem;min-width:0;max-width:44rem}
 .steps[hidden]{display:none}
 .steps li{padding-left:.5rem;min-width:0}
 .steps li::marker{font-weight:800;color:var(--ink)}
+.steps p{margin-top:.7rem}
 pre{margin-top:.7rem;padding:.9rem 1rem;background:#fff;border:1px solid var(--line);border-radius:4px;overflow-x:auto;color:var(--ink);font-size:.9375rem;line-height:1.55}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.95em}
 table{width:100%;border-collapse:collapse;margin-top:1.75rem}
@@ -75,6 +78,7 @@ footer{background:var(--ink);color:#B9CEF5;padding:2.5rem 0;font-size:.9375rem;b
 footer a{color:#fff}
 footer p+p{margin-top:.6rem}
 @media(max-width:52rem){
+h1{font-size:clamp(1.9rem,9vw,2.4rem)}
 .hero .wrap{display:block;min-height:0}
 .say{width:auto;padding:1.75rem 0 2.5rem}
 .carpet{position:static;display:block;width:calc(100% + 2*clamp(1.25rem,4vw,2.5rem));margin:0 calc(-1*clamp(1.25rem,4vw,2.5rem));height:auto;aspect-ratio:2/1}

@@ -11,7 +11,7 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/kyrgyz-mcp /kyrgyz-mcp
 COPY --from=build --chown=nonroot:nonroot /out/data /data
-COPY LICENSE NOTICE /
+COPY LICENSE NOTICE THIRD_PARTY_LICENSES /
 # The data packages have their own licenses and are not part of the image:
 # docker run --rm -v kyrgyz-data:/data IMAGE data install
 ENV KYRGYZ_MCP_DATA=/data

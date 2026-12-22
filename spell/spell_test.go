@@ -36,6 +36,8 @@ func TestCheck(t *testing.T) {
 		{"көйгөй", Unsure, ""},
 		{"Суу Асанбеков", Unsure, ""},
 		{"ъъъъ", Unsure, ""}, // nothing to suggest
+		{"ките\u0301п", "", ""},
+		{"ол", Unsure, ""},
 		{"АКШ iPhone 2027-жыл БШКнын", "", ""},
 	} {
 		issues, _ := checker().Check(c.text, 5)
@@ -57,7 +59,7 @@ func TestCheck(t *testing.T) {
 
 func TestOffsetsAndLimit(t *testing.T) {
 	issues, n := checker().Check("суу, онугуу чон", 0)
-	if n != 3 || len(issues) != 2 || issues[0].Offset != 5 || issues[1].Offset != 12 || issues[0].Suggestions != nil {
+	if n != 3 || len(issues) != 2 || issues[0].Offsets[0] != 5 || issues[1].Offsets[0] != 12 || issues[0].Suggestions != nil {
 		t.Errorf("%d %+v", n, issues)
 	}
 }
@@ -71,5 +73,39 @@ func TestRestore(t *testing.T) {
 		if got := checker().Restore(in); got != want {
 			t.Errorf("%q: got %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestContext(t *testing.T) {
+	c := checker()
+	rank, known := c.Rank, c.Known
+	more := map[string]int{"үчүн": 6, "учун": 1601, "кол": 111, "көл": 12}
+	c.Rank = func(w string) int {
+		if r := more[w]; r > 0 {
+			return r
+		}
+		return rank(w)
+	}
+	c.Known = func(w string) bool { return more[strings.ToLower(w)] > 0 || known(w) }
+	issues, _ := c.Check("Китеп учун, учун кол", 3) // кол is frequent itself
+	if len(issues) != 1 || issues[0].Status != Context || issues[0].Suggestions[0].Word != "үчүн" || len(issues[0].Offsets) != 2 {
+		t.Errorf("got %+v", issues)
+	}
+}
+
+func TestManyUnknownWords(t *testing.T) {
+	searches := 0
+	c := checker()
+	known := c.Known
+	c.Known = func(w string) bool { searches++; return known(w) }
+	var b strings.Builder
+	for i := range 2000 {
+		b.WriteString(strings.Repeat("ъ", 8+i%10) + string([]rune(alphabet)[i%36]) + string([]rune(alphabet)[i/36%36]) + " ")
+	}
+	if issues, n := c.Check(b.String(), 3); n != 2000 || len(issues) == 0 {
+		t.Errorf("%d words, %d issues", n, len(issues))
+	}
+	if searches > 1_000_000 {
+		t.Errorf("%d lookups: the work must be limited", searches)
 	}
 }

@@ -2,14 +2,20 @@ package translit
 
 import (
 	"errors"
+	"fmt"
+	"regexp"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"golang.org/x/text/unicode/norm"
 )
 
 // ErrNotReversible is returned for schemes that lose too much to be read back.
 var ErrNotReversible = errors.New("the passport scheme cannot be converted back to Cyrillic: ө, ү, ң are lost")
+
+// ErrUnknownScheme is returned for a scheme that is not in Schemes.
+var ErrUnknownScheme = errors.New("unknown scheme")
 
 // Ambiguity is a place where the Latin text has more than one reading.
 type Ambiguity struct {
@@ -23,6 +29,10 @@ type Ambiguity struct {
 type Reverse struct {
 	Text        string
 	Ambiguities []Ambiguity
+	// Foreign counts the letters that the scheme does not use: Ch in a Common
+	// Turkic text. They are read as in the other schemes where possible. If
+	// there are any, the text was probably written in another scheme.
+	Foreign int
 }
 
 type unit struct {
@@ -33,14 +43,14 @@ type unit struct {
 // Longest units come first.
 var units = map[Scheme][]unit{
 	BGN: {
-		{"shch", "щ", []string{"шч"}},
+		{"shch", "шч", []string{"щ"}}, // башчы is far more frequent than щётка
 		{"sh", "ш", []string{"сх"}}, {"ch", "ч", nil}, {"kh", "х", []string{"кх"}},
 		{"ts", "ц", []string{"тс"}}, {"ng", "ң", []string{"нг"}},
 		{"yo", "ё", []string{"йо"}}, {"yu", "ю", []string{"йу"}}, {"ya", "я", []string{"йа"}},
 		{"j", "ж", nil}, {"ˮ", "ъ", nil}, {"ʼ", "ь", nil},
 	},
 	Turkic: {
-		{"şç", "щ", []string{"шч"}},
+		{"şç", "шч", []string{"щ"}},
 		{"ts", "ц", []string{"тс"}},
 		{"yo", "ё", []string{"йо"}}, {"yu", "ю", []string{"йу"}}, {"ya", "я", []string{"йа"}},
 		{"ye", "е", nil},
@@ -48,6 +58,25 @@ var units = map[Scheme][]unit{
 		{"ı", "ы", nil}, {"y", "й", nil}, {"ʺ", "ъ", nil}, {"ʹ", "ь", nil},
 	},
 }
+
+// Letters of the other schemes.
+var foreign = map[Scheme][]unit{
+	BGN: {
+		{"zh", "ж", nil}, {"ç", "ч", nil}, {"ş", "ш", nil}, {"ñ", "ң", nil}, {"ı", "ы", nil},
+		{"h", "х", nil}, {"q", "к", nil}, {"w", "в", nil},
+	},
+	Turkic: {
+		{"shch", "шч", nil}, {"sh", "ш", nil}, {"ch", "ч", nil}, {"zh", "ж", nil}, {"kh", "х", nil},
+		{"j", "ж", nil}, {"q", "к", nil}, {"w", "в", nil},
+	},
+}
+
+var (
+	// The end of forms such as айтса, кетсең, уятсыз: тс there is not ц.
+	conditional = regexp.MustCompile(`^ts(([aeoö])(m|k|(ñ|ng)([aeoö]r|[yıi]z)?|(ch|ç)[yıi])?|[yıiuü]z)$`)
+	// The end of алганга, көргөнгө: нг there is not ң.
+	participle = regexp.MustCompile(`[gk][aeoö]ng[aeoö]$`)
+)
 
 var single = map[rune]rune{
 	'a': 'а', 'b': 'б', 'v': 'в', 'g': 'г', 'd': 'д', 'z': 'з', 'i': 'и',
@@ -59,9 +88,14 @@ var single = map[rune]rune{
 // no supported scheme keeps every distinction, so each uncertain place is
 // reported in Ambiguities. Letters that a scheme does not use are kept.
 func ToCyrillic(text string, s Scheme) (Reverse, error) {
+	if s == "" {
+		s = BGN
+	}
 	list, ok := units[s]
-	if !ok {
+	if s == Passport {
 		return Reverse{}, ErrNotReversible
+	} else if !ok {
+		return Reverse{}, fmt.Errorf("%w %q", ErrUnknownScheme, s)
 	}
 	src := []rune(norm.NFC.String(text))
 	low := make([]rune, len(src))
@@ -85,13 +119,43 @@ next:
 	for i := 0; i < len(src); {
 		start := i == 0 || !unicode.IsLetter(src[i-1])
 		afterVowel := len(out) > 0 && !start && isCyrVowel(out[len(out)-1])
-		for _, u := range list {
-			n := len([]rune(u.latin))
-			if i+n <= len(low) && string(low[i:i+n]) == u.latin {
-				emit(i, n, u.cyr, u.alt)
+		starts := func(latin string) (int, bool) {
+			n := utf8.RuneCountInString(latin)
+			return n, i+n <= len(low) && string(low[i:i+n]) == latin
+		}
+		for _, u := range foreign[s] {
+			// Turkic sh is ş in another scheme; BGN has its own sh.
+			if n, ok := starts(u.latin); ok {
+				res.Foreign++
+				emit(i, n, u.cyr, nil)
 				i += n
 				continue next
 			}
+		}
+		for _, u := range list {
+			n, ok := starts(u.latin)
+			if !ok {
+				continue
+			}
+			end := i + n
+			for end < len(low) && unicode.IsLetter(low[end]) {
+				end++
+			}
+			switch {
+			case u.latin == "ts" && !start && conditional.MatchString(string(low[i:end])) && low[i-1] != 'i':
+				emit(i, n, "тс", []string{"ц"}) // айтса, but таблица
+			case u.latin == "ng" && i+n+1 == end && i > 1 && participle.MatchString(string(low[i-2:end])):
+				emit(i, n, "нг", []string{"ң"}) // алганга
+			case u.latin == "ng" && end-i > 3 && strings.ContainsRune("aeoö", low[i+2]) && low[i+3] == 'n':
+				emit(i, n, "нг", []string{"ң"}) // алынган
+			case s == Turkic && u.latin == "y" && !start && !afterVowel && !(end-i > 1 && strings.ContainsRune("aeıioöuü", low[i+1])):
+				res.Foreign++
+				emit(i, n, "ы", nil) // Kyrgyzstan is not Turkic: й needs a vowel beside it
+			default:
+				emit(i, n, u.cyr, u.alt)
+			}
+			i = i + n
+			continue next
 		}
 		switch r := low[i]; {
 		case r == 'y': // BGN only: й or ы
@@ -103,8 +167,13 @@ next:
 			}
 		case r == 'e':
 			switch {
+			case i+1 < len(low) && low[i+1] == 'e' && !start && !afterVowel:
+				emit(i, 2, "ээ", []string{"ее"}) // кечээ
+				i++
 			case start && s == Turkic:
 				emit(i, 1, "э", nil)
+			case afterVowel && low[i-1] == 'i':
+				emit(i, 1, "е", []string{"э"}) // касиет
 			case start || afterVowel:
 				emit(i, 1, "э", []string{"е"})
 			default:
@@ -113,6 +182,9 @@ next:
 		case single[r] != 0:
 			emit(i, 1, string(single[r]), nil)
 		default:
+			if unicode.Is(unicode.Latin, r) {
+				res.Foreign++
+			}
 			out = append(out, src[i])
 		}
 		i++

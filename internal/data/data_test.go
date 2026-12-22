@@ -8,6 +8,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 )
 
@@ -47,6 +48,54 @@ func TestInstall(t *testing.T) {
 	}
 	if err := s.Remove(p); err != nil || s.Installed(p) {
 		t.Errorf("remove: %v", err)
+	}
+}
+
+func TestDamagedPackageIsReplaced(t *testing.T) {
+	p, from := pack(t, "a.gz")
+	p.sizes = []int64{1}
+	s := &Store{Dir: t.TempDir()}
+	if err := s.Install(t.Context(), p, from); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(s.path(p), "a.gz"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if s.Installed(p) {
+		t.Fatal("a damaged package counts as installed")
+	}
+	if err := s.Install(t.Context(), p, from); err != nil || !s.Installed(p) {
+		t.Errorf("not repaired: %v", err)
+	}
+	if left, _ := filepath.Glob(filepath.Join(s.Dir, ".install-*")); len(left) != 0 {
+		t.Errorf("files left behind: %v", left)
+	}
+}
+
+func TestParallelInstall(t *testing.T) {
+	p, from := pack(t, "a.gz")
+	s := &Store{Dir: t.TempDir()}
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Go(func() {
+			for range 20 {
+				if err := s.Install(t.Context(), p, from); err != nil {
+					t.Error(err)
+				}
+				if !s.Installed(p) {
+					t.Error("the package was missing for a moment")
+				}
+			}
+		})
+	}
+	wg.Wait()
+}
+
+func TestNoFolder(t *testing.T) {
+	s := &Store{}
+	p, from := pack(t, "a.gz")
+	if s.Installed(p) || s.Install(t.Context(), p, from) == nil {
+		t.Error("a store without a folder must not use the current one")
 	}
 }
 

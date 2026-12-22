@@ -9,6 +9,6 @@ PACKAGES=dist/data node site/build.mjs # with data packages from a local folder
 
 It needs Node 20 or newer and Go. There are no other dependencies.
 
-Cloudflare Pages settings: root directory empty, build command `node site/build.mjs`, output directory `site/dist`, variable `GO_VERSION` = the version from `go.mod`.
+Cloudflare Pages settings: root directory empty, build command `node site/build.mjs`, output directory `site/dist`, variable `GO_VERSION` = the `toolchain` version from `go.mod` without `go`.
 
 `static/og/*.jpg` are the pictures for links, 1200×627. Inter is licensed under the SIL Open Font License (`static/fonts/OFL.txt`).

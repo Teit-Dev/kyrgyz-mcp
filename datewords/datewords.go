@@ -10,6 +10,12 @@ import (
 	"github.com/Teit-Dev/kyrgyz-mcp/numwords"
 )
 
+// Errors returned for unusable input.
+var (
+	ErrDate = errors.New("the date must be a real calendar date in the form YYYY-MM-DD or DD.MM.YYYY")
+	ErrTime = errors.New("the time must be in the form HH:MM, from 00:00 to 23:59")
+)
+
 // Style selects digits or words.
 type Style string
 
@@ -72,14 +78,28 @@ func ParseCase(s string) (Case, error) {
 	return "", fmt.Errorf("unknown case %q: use nominative, genitive, dative, accusative, locative or ablative", s)
 }
 
-// Date writes a date given as YYYY-MM-DD.
-func Date(iso string, o Options) (string, error) {
-	d, err := time.Parse("2006-01-02", iso)
+func (o Options) check() error {
+	if _, err := ParseStyle(string(o.Style)); err != nil {
+		return err
+	}
+	_, err := ParseCase(string(o.Case))
+	return err
+}
+
+// Date writes a date given as YYYY-MM-DD or DD.MM.YYYY.
+func Date(date string, o Options) (string, error) {
+	if err := o.check(); err != nil {
+		return "", err
+	}
+	d, err := time.Parse("2006-01-02", date)
 	if err != nil {
-		return "", errors.New("the date must be a real calendar date in the form YYYY-MM-DD")
+		d, err = time.Parse("2.1.2006", date)
+	}
+	if err != nil {
+		return "", ErrDate
 	}
 	if d.Year() == 0 {
-		return "", errors.New("year 0 does not exist")
+		return "", fmt.Errorf("year 0 does not exist: %w", ErrDate)
 	}
 	month := decline(months[d.Month()-1], o.Case)
 	if o.Style != Words {
@@ -99,9 +119,15 @@ func Date(iso string, o Options) (string, error) {
 
 // Time writes a time given as HH:MM on the 24-hour clock.
 func Time(hhmm string, o Options) (string, error) {
+	if err := o.check(); err != nil {
+		return "", err
+	}
+	if len(hhmm) == 4 && hhmm[1] == ':' {
+		hhmm = "0" + hhmm // 9:05
+	}
 	t, err := time.Parse("15:04", hhmm)
 	if err != nil || len(hhmm) != 5 {
-		return "", errors.New("the time must be in the form HH:MM, from 00:00 to 23:59")
+		return "", ErrTime
 	}
 	if o.Style != Words {
 		return "саат " + hhmm, nil

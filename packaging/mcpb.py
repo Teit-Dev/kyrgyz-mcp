@@ -27,8 +27,9 @@ with zipfile.ZipFile(dist / "kyrgyz-mcp.mcpb", "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(info, body)
 
     add("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2), 0o644)
-    for f in ("LICENSE", "NOTICE"):
+    for f in ("LICENSE", "NOTICE", "THIRD_PARTY_LICENSES"):
         add(f, (root / f).read_bytes(), 0o644)
+    add("icon.png", (root / "packaging/icon.png").read_bytes(), 0o644)
     for name, path in found.items():
         add("server/" + name, path.read_bytes(), 0o755)
 print(dist / "kyrgyz-mcp.mcpb", (dist / "kyrgyz-mcp.mcpb").stat().st_size)

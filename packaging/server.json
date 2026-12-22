@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "dev.teit/kyrgyz-mcp",
-  "title": "Kyrgyz language tools",
+  "title": "Kyrgyz MCP",
   "description": "Kyrgyz: spelling, word forms, transliteration, numbers and dates in words, dictionary",
   "version": "0.0.0",
   "websiteUrl": "https://kyrgyz-mcp.teit.dev",

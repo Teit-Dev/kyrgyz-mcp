@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -75,6 +76,12 @@ func TestTools(t *testing.T) {
 		{"ky_date_to_words", "text", "2027-жылдын 21-марты", args{"date": "2027-03-21"}},
 		{"ky_date_to_words", "text", "2027-жылдын 21-мартында, саат 14:30", args{"date": "2027-03-21", "time": "14:30", "case": "locative"}},
 		{"ky_date_to_words", "text", "саат тогуздан беш мүнөт өттү", args{"time": "09:05", "style": "words", "spoken": true}},
+		{"ky_number_to_words", "text", "бир миң беш жүз", args{"number": 1500}},
+		{"ky_number_to_words", "text", "бир бүтүн жүздөн жыйырма беш", args{"number": 1.25}},
+		{"ky_number_to_words", "text", "бир миң беш жүз сом", args{"number": "1 500 сом", "kind": "money"}},
+		{"ky_transliterate", "text", "Чуй", args{"text": "Chuy", "direction": "to_cyrillic", "scheme": "common_turkic"}},
+		{"ky_transliterate", "confidence", "low", args{"text": "Chuy", "direction": "to_cyrillic", "scheme": "common_turkic"}},
+		{"ky_date_to_words", "text", "2027-жылдын 21-марты", args{"date": "21.03.2027"}},
 		{"ky_detect_language", "language", "ky", args{"text": "Бүгүн аба ырайы жакшы болот"}},
 		{"ky_detect_language", "language", "und", args{"text": ""}},
 	} {
@@ -99,6 +106,8 @@ func TestToolErrors(t *testing.T) {
 		{"ky_transliterate", args{"text": "a", "scheme": "passport", "direction": "to_cyrillic"}},
 		{"ky_number_to_words", args{"number": "abc"}},
 		{"ky_number_to_words", args{"number": "1.5", "kind": "ordinal"}},
+		{"ky_number_to_words", args{"number": "1,500", "kind": "money"}}, // one and a half, or fifteen hundred
+		{"ky_number_to_words", args{"number": "1.500"}},
 		{"ky_date_to_words", args{}},
 		{"ky_date_to_words", args{"time": "09:05", "spoken": true}},
 		{"ky_date_to_words", args{"date": "2027-02-30"}},
@@ -107,6 +116,14 @@ func TestToolErrors(t *testing.T) {
 		if out, r := call(t, cs, c.tool, c.in); !r.IsError {
 			t.Errorf("%s %v: want a tool error, got %v", c.tool, c.in, out)
 		}
+	}
+}
+
+// A page of one letter has thousands of ambiguities; the answer must stay short.
+func TestAmbiguitiesAreLimited(t *testing.T) {
+	out, _ := call(t, inMemory(t, Config{}), "ky_transliterate", args{"text": strings.Repeat("y", 5000), "direction": "to_cyrillic"})
+	if list, _ := out["ambiguities"].([]any); len(list) != maxAmbiguities || fmt.Sprint(out["more_ambiguities"]) != "4900" {
+		t.Errorf("got %d ambiguities, more: %v", len(list), out["more_ambiguities"])
 	}
 }
 
@@ -161,6 +178,39 @@ func TestHTTP(t *testing.T) {
 	}
 	if !limited || status("/healthz") != http.StatusOK {
 		t.Error("the rate limit must apply to /mcp and not to /healthz")
+	}
+}
+
+func post(h http.Handler, addr, token, body string) int {
+	r := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader(body))
+	r.RemoteAddr = addr
+	r.Header.Set("Content-Type", "application/json")
+	r.Header.Set("Accept", "application/json, text/event-stream")
+	if token != "" {
+		r.Header.Set("Authorization", token)
+	}
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	return w.Code
+}
+
+const ping = `{"jsonrpc":"2.0","id":1,"method":"ping"}`
+
+func TestLimits(t *testing.T) {
+	h := Handler(New(Config{}), HTTPConfig{Token: "secret\n", PerMinute: 2})
+	for range 5 {
+		post(h, "192.0.2.1:1", "", ping)
+	}
+	if got := post(h, "192.0.2.1:1", "bearer secret", ping); got != http.StatusOK {
+		t.Errorf("strangers behind the same proxy lock a user out: %d", got)
+	}
+	if got := post(h, "192.0.2.2:1", "Bearer secret", " ["+ping+","+ping+"]"); got != http.StatusBadRequest {
+		t.Errorf("batch: %d", got)
+	}
+	post(h, "[2001:db8::1]:1", "Bearer secret", ping)
+	post(h, "[2001:db8::2]:1", "Bearer secret", ping)
+	if got := post(h, "[2001:db8::3]:1", "Bearer secret", ping); got != http.StatusTooManyRequests {
+		t.Errorf("one IPv6 network has many limits: %d", got)
 	}
 }
 

@@ -38,6 +38,7 @@ type Package struct {
 	License string
 	sha256  string
 	files   []string // required files
+	sizes   []int64  // their sizes, to notice a damaged package
 }
 
 // Packages lists the known packages.
@@ -45,14 +46,16 @@ var Packages = []Package{
 	{
 		Name: "morphology", About: "analysis and generation of word forms, spelling",
 		Source: "Apertium Kyrgyz, with words added by TEIT DEV", License: "GPL-3.0",
-		sha256: "e6353c6d1e134a3e95bb3b7bef5be02b0b5d392f78efae770186bf000c12f5b0",
+		sha256: "f1ee7543d1892cf59e5d914b33db5f0aa83d9b5de5dc30346f345aca7591c6ba",
 		files:  []string{"analyser.att.gz", "generator.att.gz"},
+		sizes:  []int64{323514, 351357},
 	},
 	{
 		Name: "dictionary", About: "dictionary with Russian and English translations",
 		Source: "Wiktionary, extracted by kaikki.org, and the Kyrgyz Wikipedia", License: "CC BY-SA 4.0",
-		sha256: "c33dafdea6ee70fbef56e927cb7db6846f3f6e595f2ec375526bdf6c9a8883ad",
+		sha256: "e1594c73b1becb7a3103dffc4b5f86888fea5a57e65775ddfce96e2ebe6adf8f",
 		files:  []string{"entries.jsonl.gz", "translations.jsonl.gz"},
+		sizes:  []int64{123529, 481601},
 	},
 }
 
@@ -69,9 +72,15 @@ func Find(name string) (Package, error) {
 }
 
 // NotInstalledError tells the user how to get a missing package.
-type NotInstalledError struct{ Package string }
+type NotInstalledError struct {
+	Package string
+	Reason  string // what the automatic installation is doing, if it is on
+}
 
 func (e NotInstalledError) Error() string {
+	if e.Reason != "" {
+		return fmt.Sprintf("the language data %q are not ready: %s", e.Package, e.Reason)
+	}
 	return fmt.Sprintf("the data package %q is not installed; run: kyrgyz-mcp data install %s", e.Package, e.Package)
 }
 
@@ -82,6 +91,8 @@ type Store struct {
 	mu    sync.Mutex
 	morph *morph.Morphology
 	dict  *dict.Dictionary
+
+	auto auto
 }
 
 // DefaultDir returns KYRGYZ_MCP_DATA or a folder in the user's configuration
@@ -103,8 +114,12 @@ func (s *Store) path(p Package) string { return filepath.Join(s.Dir, p.Name+"-"+
 
 // Installed reports whether the package is complete.
 func (s *Store) Installed(p Package) bool {
-	for _, f := range p.files {
-		if _, err := os.Stat(filepath.Join(s.path(p), f)); err != nil {
+	if s.Dir == "" {
+		return false
+	}
+	for i, f := range p.files {
+		st, err := os.Stat(filepath.Join(s.path(p), f))
+		if err != nil || i < len(p.sizes) && st.Size() != p.sizes[i] {
 			return false
 		}
 	}
@@ -114,6 +129,9 @@ func (s *Store) Installed(p Package) bool {
 // Install takes the package from a local folder or zip file, or downloads it
 // when from is empty. The checksum is verified in both cases.
 func (s *Store) Install(ctx context.Context, p Package, from string) error {
+	if s.Dir == "" {
+		return errors.New("no folder for the data, set KYRGYZ_MCP_DATA")
+	}
 	var body []byte
 	var err error
 	if from == "" {
@@ -153,10 +171,30 @@ func (s *Store) Install(ctx context.Context, p Package, from string) error {
 	if err := os.Chmod(tmp, 0o755); err != nil {
 		return err
 	}
-	if err := os.RemoveAll(s.path(p)); err != nil {
+	s.sweep()
+	// The folder name holds the checksum: a complete folder is the same package,
+	// perhaps installed by another client at this moment.
+	if err := os.Rename(tmp, s.path(p)); err == nil || s.Installed(p) {
+		return nil
+	}
+	if err := os.Rename(s.path(p), tmp+"-old"); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	return os.Rename(tmp, s.path(p))
+	defer os.RemoveAll(tmp + "-old")
+	if err := os.Rename(tmp, s.path(p)); err != nil && !s.Installed(p) {
+		return err
+	}
+	return nil
+}
+
+// sweep deletes what interrupted installations left behind.
+func (s *Store) sweep() {
+	old, _ := filepath.Glob(filepath.Join(s.Dir, ".install-*"))
+	for _, d := range old {
+		if st, err := os.Stat(d); err == nil && time.Since(st.ModTime()) > time.Hour {
+			_ = os.RemoveAll(d)
+		}
+	}
 }
 
 func extract(f *zip.File, to string) error {
@@ -243,12 +281,17 @@ func (s *Store) Dictionary() (*dict.Dictionary, error) {
 func (s *Store) ready(name string) (Package, error) {
 	p, err := Find(name)
 	if err == nil && !s.Installed(p) {
-		err = NotInstalledError{name}
+		err = NotInstalledError{name, s.auto.state()}
 	}
 	return p, err
 }
 
-func (s *Store) open(p Package, file string, read func(io.Reader) error) error {
+func (s *Store) open(p Package, file string, read func(io.Reader) error) (err error) {
+	defer func() {
+		if err != nil {
+			err = fmt.Errorf("the data package is damaged, run: kyrgyz-mcp data remove %s, then: kyrgyz-mcp data install %s: %w", p.Name, p.Name, err)
+		}
+	}()
 	f, err := os.Open(filepath.Join(s.path(p), file))
 	if err != nil {
 		return err

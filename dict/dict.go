@@ -11,6 +11,8 @@ import (
 	"io"
 	"regexp"
 	"strings"
+
+	"golang.org/x/text/unicode/norm"
 )
 
 // Example is a sentence with a translation.
@@ -39,7 +41,8 @@ type Translation struct {
 	Source  string   `json:"source,omitempty" jsonschema:"wikipedia: article titles; teit.dev: added by the project; otherwise Wiktionary"`
 }
 
-// Dictionary is an in-memory dictionary, safe for concurrent use.
+// Dictionary is an in-memory dictionary, safe for concurrent use. The results
+// share its memory: treat them as read-only.
 type Dictionary struct {
 	entries []Entry
 	byWord  map[string][]int            // Kyrgyz word
@@ -124,7 +127,7 @@ func lines(r io.Reader, f func([]byte) error) error {
 }
 
 func key(w string) string {
-	return strings.ReplaceAll(strings.ToLower(strings.TrimSpace(w)), "ё", "е")
+	return strings.ReplaceAll(strings.ToLower(norm.NFC.String(strings.TrimSpace(w))), "ё", "е")
 }
 
 var (

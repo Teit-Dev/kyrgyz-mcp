@@ -6,6 +6,7 @@
 package morph
 
 import (
+	"regexp"
 	"sort"
 	"strings"
 	"unicode"
@@ -84,7 +85,7 @@ func (m *Morphology) Analyse(word string) []Analysis {
 	seen := map[string]bool{}
 	var out []Analysis
 	for i, form := range spellings(word) {
-		for _, raw := range m.analyser.Lookup(form) {
+		for _, raw := range m.lookup(form) {
 			a, ok := parse(raw, form)
 			if !ok {
 				continue
@@ -112,11 +113,38 @@ func (m *Morphology) Analyse(word string) []Analysis {
 // Known reports whether the word has any reading.
 func (m *Morphology) Known(word string) bool {
 	for _, form := range spellings(strings.TrimSpace(norm.NFC.String(word))) {
-		if m.analyser.Accepts(form) {
+		if m.analyser.Accepts(form) || len(m.lookup(form)) > 0 {
 			return true
 		}
 	}
 	return false
+}
+
+// The end of барбайын, болбоюн, "let me not".
+var negativeWishEnd = regexp.MustCompile(`^(.+)(а|е|о|ө)(йын|йин|юн|йүн)$`)
+
+// lookup adds two regular kinds of forms that the analyser does not have:
+// барбайын, and кеңейет and тийет beside кеңеет and тиет.
+func (m *Morphology) lookup(form string) []string {
+	out := m.analyser.Lookup(form)
+	if len(out) > 0 {
+		return out
+	}
+	if p := negativeWishEnd.FindStringSubmatch(form); p != nil && wish[p[2]] == p[3] {
+		for _, raw := range m.analyser.Lookup(p[1] + p[2]) {
+			if stem, ok := strings.CutSuffix(raw, "<neg><imp><p2><sg>"); ok {
+				out = append(out, stem+"<neg><opt><p1><sg>")
+			}
+		}
+	}
+	if i := strings.Index(form, "йе"); i > 0 && (strings.HasSuffix(form[:i], "е") || strings.HasSuffix(form[:i], "и")) {
+		for _, raw := range m.analyser.Lookup(form[:i] + form[i+len("й"):]) {
+			if strings.Contains(raw, "<v>") {
+				out = append(out, raw)
+			}
+		}
+	}
+	return out
 }
 
 // spellings returns the word as it is and the letter cases it may stand for.
