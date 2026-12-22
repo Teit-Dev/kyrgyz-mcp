@@ -76,6 +76,8 @@ command = "/full/path/to/kyrgyz-mcp"
 }
 ```
 
+**Local models.** In [LM Studio](https://lmstudio.ai) add the same JSON to `mcp.json`. Ollama runs models but does not connect to MCP servers itself: use a client that works with both, such as Goose, Open WebUI or Codex (`codex --oss`). Choose a model that can call tools.
+
 ### Language data
 
 Four tools need data with licenses of their own, so the data are installed separately (1.3 MB). In the unpacked folder type `./kyrgyz-mcp data install`, on Windows `.\kyrgyz-mcp.exe data install`; if the program is in PATH:
@@ -98,13 +100,28 @@ docker run --rm -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0 data inst
 docker run --rm -i -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0
 ```
 
-### HTTP
+### Your own server
+
+Put the tools on your server to use them on a phone or to share them with a team. Texts then pass through that server; it does not write them to logs.
 
 ```sh
-kyrgyz-mcp serve --addr 127.0.0.1:8080
+docker run -d --restart unless-stopped --name kyrgyz-mcp \
+  -p 127.0.0.1:8080:8080 -v kyrgyz-data:/data \
+  -e KYRGYZ_MCP_AUTO_DATA=true -e KYRGYZ_MCP_TOKEN=A_LONG_RANDOM_TOKEN \
+  ghcr.io/teit-dev/kyrgyz-mcp:1.0.0 serve --addr 0.0.0.0:8080 --rate 0
 ```
 
-The endpoint is `/mcp` (Streamable HTTP), the health check is `/healthz`. Set `KYRGYZ_MCP_TOKEN` to require a bearer token, and `--rate` to change the limit per IP address. Behind a proxy all clients share one address: limit the requests at the proxy and set `--rate 0`. `kyrgyz-mcp serve -h` lists the flags.
+The server needs a domain and HTTPS. With [Caddy](https://caddyserver.com) the whole `Caddyfile` is:
+
+```
+mcp.example.com {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+In Claude open [Connectors](https://claude.ai/customize/connectors) → Add custom connector, give `https://mcp.example.com/mcp`, choose API key and `Authorization: Bearer`, and paste the token. The connector then works in the Claude apps on a phone too. ChatGPT accepts only OAuth or no sign-in, so it cannot use a server with this token.
+
+Without Docker: `kyrgyz-mcp serve --addr 127.0.0.1:8080`. The endpoint is `/mcp` (Streamable HTTP), the health check is `/healthz`. `--rate` limits the requests per IP address (120 per minute by default). Behind a proxy all clients share one address, so the example turns the limit off and relies on the token. `kyrgyz-mcp serve -h` lists the flags.
 
 ## Quality
 

@@ -45,10 +45,11 @@ const HORN = 'M0 4V-34C0 -62 -14 -84 -36 -84C-54 -84 -62 -70 -59 -57C-56 -45 -41
 const tile = (x, y, a) => `<g transform="translate(${x * 372 + 186} ${y * 372 + 186})"><rect x="-186.5" y="-186.5" width="373" height="373" fill="${a ? '#E9B53A' : '#0B4DB0'}"/><g fill="none" stroke="${a ? '#021D60' : '#fff'}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">${[0, 90, 180, 270].map((r) => `<path transform="rotate(${r}) translate(0 -68) scale(1.12)" d="${HORN}"/>`).join('')}</g><g fill="${a ? '#fff' : '#E9B53A'}" font-size="64" font-weight="800" text-anchor="middle">${[[-130, -108], [130, -108], [-130, 152], [130, 152]].map(([i, j]) => `<text x="${i}" y="${j}">Ң</text>`).join('')}<path d="M0-66 66 0 0 66-66 0Z"/></g><text y="28" font-size="78" font-weight="700" fill="#021D60" text-anchor="middle">Ө</text></g>`;
 const carpet = `<svg class="carpet" viewBox="0 0 744 1116" preserveAspectRatio="xMinYMid slice" aria-hidden="true">${[0, 1, 2].flatMap((y) => [0, 1].map((x) => tile(x, y, (x + y) % 2))).join('')}</svg>`;
 
-const CLIENTS = { claude: 'Claude', chatgpt: 'ChatGPT', codex: 'Codex', cursor: 'Cursor', vscode: 'VS Code', code: 'Claude Code' };
+const CLIENTS = { claude: 'Claude', chatgpt: 'ChatGPT', codex: 'Codex', cursor: 'Cursor', vscode: 'VS Code', code: 'Claude Code', local: 'LM Studio, Ollama' };
 const command = (k, p) => ({
   codex: `codex mcp add kyrgyz -- ${p}`, code: `claude mcp add --scope user kyrgyz -- ${p}`,
   cursor: JSON.stringify({ mcpServers: { kyrgyz: { command: p } } }, null, 2),
+  local: JSON.stringify({ mcpServers: { kyrgyz: { command: p } } }, null, 2),
   vscode: JSON.stringify({ servers: { kyrgyz: { type: 'stdio', command: p } } }, null, 2),
 })[k];
 
@@ -112,7 +113,12 @@ ${Object.keys(T).map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}
 </body></html>`;
 }
 
-for (const l of Object.keys(T)) { mkdirSync(join(dist, l), { recursive: true }); writeFileSync(join(dist, l, 'index.html'), page(l)); }
+for (const l of Object.keys(T)) {
+  const html = page(l);
+  if (/>undefined|undefined</.test(html)) throw new Error(`${l}: a text is missing`);
+  mkdirSync(join(dist, l), { recursive: true });
+  writeFileSync(join(dist, l, 'index.html'), html);
+}
 writeFileSync(join(dist, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><title>Kyrgyz MCP</title><link rel="canonical" href="${SITE}/en/"><script>var l=(navigator.language||'en').slice(0,2).toLowerCase();location.replace('/'+(${JSON.stringify(Object.keys(T))}.indexOf(l)<0?'en':l)+'/')</script><noscript><meta http-equiv="refresh" content="0;url=/en/"></noscript></html>`);
 writeFileSync(join(dist, '404.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>404: Kyrgyz MCP</title><style>body{font:18px/1.5 system-ui;margin:15vh auto;max-width:30rem;padding:0 1.5rem;color:#021D60}</style><h1>404</h1><p>There is no such page. <a href="/">Go to Kyrgyz MCP</a></p></html>`);
 writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);

@@ -76,6 +76,8 @@ command = "/толук/жол/kyrgyz-mcp"
 }
 ```
 
+**Жергиликтүү моделдер.** [LM Studio](https://lmstudio.ai) программасында ошол эле JSONду `mcp.json` файлына кошуңуз. Ollama моделдерди иштетет, бирок MCPге өзү туташпайт: экөө менен тең иштеген кардарды алыңыз, мисалы Goose, Open WebUI же Codex (`codex --oss`). Модель куралдарды чакыра билиши керек.
+
 ### Тил маалыматтары
 
 Төрт куралга өз лицензиясы бар маалыматтар керек, ошондуктан алар өзүнчө орнотулат (1,3 МБ). Ачылган папкада `./kyrgyz-mcp data install` деп жазыңыз, Windows’то `.\kyrgyz-mcp.exe data install`; программа PATH ичинде болсо:
@@ -98,13 +100,28 @@ docker run --rm -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0 data inst
 docker run --rm -i -v kyrgyz-data:/data ghcr.io/teit-dev/kyrgyz-mcp:1.0.0
 ```
 
-### HTTP
+### Өз сервериңиз
+
+Куралдарды телефондон же бүт команда менен колдонуу үчүн өз сервериңизге орнотуңуз. Анда тексттер ошол сервер аркылуу өтөт, бирок журналга жазылбайт.
 
 ```sh
-kyrgyz-mcp serve --addr 127.0.0.1:8080
+docker run -d --restart unless-stopped --name kyrgyz-mcp \
+  -p 127.0.0.1:8080:8080 -v kyrgyz-data:/data \
+  -e KYRGYZ_MCP_AUTO_DATA=true -e KYRGYZ_MCP_TOKEN=УЗУН_КОКУСТУК_ТОКЕН \
+  ghcr.io/teit-dev/kyrgyz-mcp:1.0.0 serve --addr 0.0.0.0:8080 --rate 0
 ```
 
-MCP дареги: `/mcp` (Streamable HTTP), абалын текшерүү: `/healthz`. `KYRGYZ_MCP_TOKEN` токен менен кирүүнү күйгүзөт, `--rate` бир IP даректен келген суроо-талаптардын чегин өзгөртөт. Прокси артында бардык кардарлардын дареги бир болот: чекти проксиде коюп, `--rate 0` жазыңыз. Бардык жөндөөлөр: `kyrgyz-mcp serve -h`.
+Серверге домен жана HTTPS керек. [Caddy](https://caddyserver.com) менен `Caddyfile` толугу менен мындай:
+
+```
+mcp.example.com {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+Claude’до [Connectors](https://claude.ai/customize/connectors) → Add custom connector бөлүмүн ачып, `https://mcp.example.com/mcp` дарегин жазыңыз, API key жана `Authorization: Bearer` тандап, токенди коюңуз. Андан кийин коннектор телефондогу Claude колдонмосунда да иштейт. ChatGPT OAuth же ачкычсыз кирүүнү гана кабыл алат, ошондуктан мындай токени бар серверди ага кошууга болбойт.
+
+Docker жок болсо: `kyrgyz-mcp serve --addr 127.0.0.1:8080`. MCP дареги: `/mcp` (Streamable HTTP), абалын текшерүү: `/healthz`. `--rate` бир IP даректен келген суроо-талаптардын санын чектейт (демейде мүнөтүнө 120). Прокси артында бардык кардарлардын дареги бир болот, ошондуктан мисалда чек өчүрүлгөн, кирүү токен менен корголгон. Бардык жөндөөлөр: `kyrgyz-mcp serve -h`.
 
 ## Сапаты
 
