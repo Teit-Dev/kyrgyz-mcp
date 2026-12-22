@@ -63,6 +63,7 @@ type dateIn struct {
 	Time    string `json:"time,omitempty" jsonschema:"HH:MM, 24-hour clock"`
 	Style   string `json:"style,omitempty" jsonschema:"numeric (default): 2027-жылдын 21-марты; words: everything spelled out"`
 	Case    string `json:"case,omitempty" jsonschema:"grammatical case of the date, nominative by default"`
+	Spoken  bool   `json:"spoken,omitempty" jsonschema:"with style words, everyday time: саат тогуздан беш мүнөт өттү instead of саат тогуз беш мүнөт"`
 	OmitOne bool   `json:"omit_one,omitempty" jsonschema:"in words: миң тогуз жүз instead of бир миң тогуз жүз"`
 }
 
@@ -176,7 +177,10 @@ func date(in dateIn) (wordsOut, error) {
 	if in.Date == "" && grammar != datewords.Nominative {
 		return wordsOut{}, errors.New("case " + strconv.Quote(in.Case) + " applies to dates only")
 	}
-	o := datewords.Options{Style: style, Case: grammar, OmitOne: in.OmitOne}
+	if in.Spoken && (style != datewords.Words || in.Time == "") {
+		return wordsOut{}, errors.New("spoken needs a time and style words")
+	}
+	o := datewords.Options{Style: style, Case: grammar, OmitOne: in.OmitOne, Spoken: in.Spoken}
 	out := wordsOut{Source: own("date rules")}
 	if in.Date != "" {
 		if out.Text, err = datewords.Date(in.Date, o); err != nil {

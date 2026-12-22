@@ -74,6 +74,7 @@ func TestTools(t *testing.T) {
 		{"ky_number_to_words", "text", "жыйырма биринчи", args{"number": "21", "kind": "ordinal"}},
 		{"ky_date_to_words", "text", "2027-жылдын 21-марты", args{"date": "2027-03-21"}},
 		{"ky_date_to_words", "text", "2027-жылдын 21-мартында, саат 14:30", args{"date": "2027-03-21", "time": "14:30", "case": "locative"}},
+		{"ky_date_to_words", "text", "саат тогуздан беш мүнөт өттү", args{"time": "09:05", "style": "words", "spoken": true}},
 		{"ky_detect_language", "language", "ky", args{"text": "Бүгүн аба ырайы жакшы болот"}},
 		{"ky_detect_language", "language", "und", args{"text": ""}},
 	} {
@@ -99,6 +100,7 @@ func TestToolErrors(t *testing.T) {
 		{"ky_number_to_words", args{"number": "abc"}},
 		{"ky_number_to_words", args{"number": "1.5", "kind": "ordinal"}},
 		{"ky_date_to_words", args{}},
+		{"ky_date_to_words", args{"time": "09:05", "spoken": true}},
 		{"ky_date_to_words", args{"date": "2027-02-30"}},
 		{"ky_date_to_words", args{"time": "10:00", "case": "dative"}},
 	} {

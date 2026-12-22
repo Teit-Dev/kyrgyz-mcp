@@ -39,3 +39,11 @@
 09:05	words	nominative	саат тогуз беш мүнөт
 18:00	words	nominative	саат он сегиз
 00:00	words	nominative	саат нөл
+# style "spoken": words with the everyday time form
+09:05	spoken	nominative	саат тогуздан беш мүнөт өттү
+14:30	spoken	nominative	саат он төрттөн отуз мүнөт өттү
+20:10	spoken	nominative	саат жыйырмадан он мүнөт өттү
+23:59	spoken	nominative	саат жыйырма үчтөн элүү тогуз мүнөт өттү
+18:00	spoken	nominative	саат он сегиз
+00:00	spoken	nominative	түн ортосу
+00:05	spoken	nominative	түн ортосунан беш мүнөт өттү

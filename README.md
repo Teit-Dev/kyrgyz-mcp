@@ -27,6 +27,7 @@ Resources: `kyrgyz://alphabet`, `kyrgyz://transliteration`, `kyrgyz://cases`.
 | Latin scheme | `bgn_pcgn` | `common_turkic`, `passport` (ICAO Doc 9303, for tickets and forms) |
 | 1500 in words | бир миң беш жүз | `omit_one`: миң беш жүз |
 | Dates | `numeric` | `words`: эки миң жыйырма жетинчи жылдын жыйырма биринчи марты |
+| 09:05 in words | саат тогуз беш мүнөт | `spoken`: саат тогуздан беш мүнөт өттү |
 
 Kyrgyz has no official Latin alphabet; every scheme here is unofficial. Latin to Cyrillic is a best guess, and each uncertain place is listed in `ambiguities`.
 

@@ -20,6 +20,9 @@ func TestReference(t *testing.T) {
 	}
 	for _, row := range rows {
 		o := Options{Style: Style(row[1]), Case: Case(row[2])}
+		if row[1] == "spoken" {
+			o = Options{Style: Words, Spoken: true}
+		}
 		write := Date
 		if len(row[0]) == 5 {
 			write = Time

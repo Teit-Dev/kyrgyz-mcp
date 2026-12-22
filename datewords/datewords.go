@@ -44,6 +44,9 @@ type Options struct {
 	Style   Style
 	Case    Case
 	OmitOne bool // see numwords.Options
+	// Spoken gives times in Words the everyday form: "саат тогуздан беш мүнөт
+	// өттү" instead of "саат тогуз беш мүнөт", "түн ортосу" for midnight.
+	Spoken bool
 }
 
 // ParseStyle validates a style name; empty means Numeric.
@@ -102,12 +105,39 @@ func Time(hhmm string, o Options) (string, error) {
 	if o.Style != Words {
 		return "саат " + hhmm, nil
 	}
+	if o.Spoken {
+		return spokenTime(t.Hour(), t.Minute()), nil
+	}
 	h, _ := numwords.Cardinal(int64(t.Hour()), numwords.Options{})
 	if t.Minute() == 0 {
 		return "саат " + h, nil
 	}
 	m, _ := numwords.Cardinal(int64(t.Minute()), numwords.Options{})
 	return "саат " + h + " " + m + " мүнөт", nil
+}
+
+var ablative = map[string]string{
+	"бир": "бирден", "эки": "экиден", "үч": "үчтөн", "төрт": "төрттөн", "беш": "бештен",
+	"алты": "алтыдан", "жети": "жетиден", "сегиз": "сегизден", "тогуз": "тогуздан",
+	"он": "ондон", "жыйырма": "жыйырмадан",
+}
+
+func spokenTime(hour, minute int) string {
+	h, _ := numwords.Cardinal(int64(hour), numwords.Options{})
+	if minute == 0 {
+		if hour == 0 {
+			return "түн ортосу"
+		}
+		return "саат " + h
+	}
+	m, _ := numwords.Cardinal(int64(minute), numwords.Options{})
+	from := "түн ортосунан"
+	if hour > 0 {
+		w := strings.Fields(h)
+		w[len(w)-1] = ablative[w[len(w)-1]]
+		from = "саат " + strings.Join(w, " ")
+	}
+	return from + " " + m + " мүнөт өттү"
 }
 
 // decline adds case endings to a month that already has the third-person
