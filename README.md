@@ -113,8 +113,8 @@ Measured on 22 December 2026 with this version of the code and data.
 | Words of web texts that the morphology knows (MADLAD-400, 174 million words) | 94.1% |
 | Words of edited texts that the morphology knows (TueCL / KTMU); these texts were not used to add words | 92.8% / 94.3% |
 | Correct dictionary form among the readings, for known words ([UD Kyrgyz-TueCL](https://github.com/UniversalDependencies/UD_Kyrgyz-TueCL) / [KTMU](https://github.com/UniversalDependencies/UD_Kyrgyz-KTMU)) | 97.3% / 87.1% |
-| о, у, н typed for ө, ү, ң: the first suggestion is right | 98.4% |
-| One random typo in a word: the first suggestion is right / among five | 85.1% / 96.1% |
+| о, у, н typed for ө, ү, ң: the first suggestion is right | 98.5% |
+| One random typo in a word: the first suggestion is right / among five | 84.2% / 96.6% |
 | Words of edited texts wrongly or rightly reported as errors (TueCL / KTMU) | 0.6% / 0.4% |
 
 Typos were made artificially in frequent words. Typos that turn a word into another real word (4–8%) cannot be found this way and are not counted.
