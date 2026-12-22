@@ -3,12 +3,21 @@ package morph
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // ErrUnknown is returned for a word that is not in the data.
 var ErrUnknown = errors.New("the word is not in the morphology data, no form was generated")
+
+// ErrNoForm is returned when the word is known but has no such form.
+var ErrNoForm = errors.New("the word has no such form")
+
+// ErrAbbreviation is returned for abbreviations that are not in the data.
+var ErrAbbreviation = errors.New("the ending of an abbreviation depends on how it is read aloud, no form was generated")
 
 // Form is a generated word form.
 type Form struct {
@@ -23,16 +32,24 @@ type Form struct {
 }
 
 // Cases lists the six cases in the usual order.
-var Cases = []string{"nominative", "genitive", "dative", "accusative", "locative", "ablative"}
+func Cases() []string {
+	return []string{"nominative", "genitive", "dative", "accusative", "locative", "ablative"}
+}
 
 // Persons lists the person values of verbs. A p at the end means polite.
-var Persons = []string{"1sg", "2sg", "2sgp", "3sg", "1pl", "2pl", "2plp", "3pl"}
+func Persons() []string {
+	return []string{"1sg", "2sg", "2sgp", "3sg", "1pl", "2pl", "2plp", "3pl"}
+}
 
 // Tenses lists the tense values that Verb accepts.
-var Tenses = []string{"present", "past_definite", "past", "past_habitual", "past_evidential", "future", "conditional", "imperative"}
+func Tenses() []string {
+	return []string{"present", "past_definite", "past", "past_habitual", "past_evidential", "future", "conditional", "imperative"}
+}
 
 // Possessors lists the possessor values that Noun accepts.
-var Possessors = []string{"1sg", "2sg", "2sgp", "3", "1pl", "2pl", "2plp"}
+func Possessors() []string {
+	return []string{"1sg", "2sg", "2sgp", "3", "1pl", "2pl", "2plp"}
+}
 
 var caseTags = map[string]string{
 	"nominative": "<nom>", "genitive": "<gen>", "dative": "<dat>",
@@ -77,11 +94,18 @@ func (m *Morphology) Noun(lemma, number, possessor, grammaticalCase string) (For
 	if len(stems) == 0 {
 		return Form{}, ErrUnknown
 	}
+	abbr := IsAbbreviation(lemma)
 	out := Form{Number: number, Case: grammaticalCase, Possessor: possessor}
 	for _, stem := range stems {
 		forms := m.generate(stem + plural + pt + ct)
 		if len(forms) == 0 {
 			continue
+		}
+		if abbr && (len(forms) > 1 || !strings.HasPrefix(forms[0], lemma)) {
+			continue
+		}
+		for i := range forms {
+			forms[i] = capitalLike(lemma, forms[i])
 		}
 		if grammaticalCase == "ablative" && possessor != "" {
 			forms = m.fullAblative(forms, stem+plural+pt)
@@ -89,7 +113,27 @@ func (m *Morphology) Noun(lemma, number, possessor, grammaticalCase string) (For
 		out.Form, out.Variants = forms[0], forms[1:]
 		return out, nil
 	}
-	return Form{}, fmt.Errorf("%q has no such form", lemma)
+	if abbr {
+		return Form{}, ErrAbbreviation
+	}
+	return Form{}, fmt.Errorf("%q: %w", lemma, ErrNoForm)
+}
+
+// IsAbbreviation reports whether the word is written in capitals only: БУУ is
+// not буу, "steam".
+func IsAbbreviation(w string) bool {
+	return utf8.RuneCountInString(w) > 1 && w == strings.ToUpper(w) && w != strings.ToLower(w)
+}
+
+// capitalLike gives the form a capital letter when the lemma has one: Жылдыз
+// can be a name, but the generator knows only the noun жылдыз, "star".
+func capitalLike(lemma, form string) string {
+	l, _ := utf8.DecodeRuneInString(lemma)
+	f, n := utf8.DecodeRuneInString(form)
+	if unicode.IsUpper(l) && unicode.IsLower(f) {
+		return string(unicode.ToUpper(f)) + form[n:]
+	}
+	return form
 }
 
 // fullAblative puts китебимден before the short китебимен that the generator
@@ -114,7 +158,7 @@ func (m *Morphology) Declension(lemma, possessor string) ([]Form, error) {
 	var out []Form
 	var last error
 	for _, n := range []string{"singular", "plural"} {
-		for _, c := range Cases {
+		for _, c := range Cases() {
 			f, err := m.Noun(lemma, n, possessor, c)
 			if err != nil {
 				last = err
@@ -162,24 +206,47 @@ func (m *Morphology) Verb(lemma, tense, person string, negative bool) (Form, err
 		if negative && tense == "imperative" && person == "1sg" {
 			forms = negativeWish(m.generate(stem + "<neg><imp><p2><sg>"))
 		}
-		if person == "3pl" && tense != "imperative" {
-			// The usual plural is барышты; барды is correct too.
+		if person == "3pl" {
+			// The usual plural is барышты, барышсын; барды is correct too.
 			forms = appendNew(m.generate(stem+"<coop>"+neg+tt+pt), forms...)
 		}
+		if negative && tense == "past_definite" {
+			// барган жокмун and барбадым are both correct.
+			s := stem
+			if person == "3pl" {
+				s += "<coop>"
+			}
+			forms = appendNew(forms, m.negativePast(s, person)...)
+		}
 		if len(forms) > 0 {
+			// кеңей- keeps its й: кеңейет, as көбөйөт; кеңеет is met too.
+			if base, _ := splitTags(stem); strings.HasSuffix(base, "ей") {
+				short := strings.TrimSuffix(base, "й") + "е"
+				var full []string
+				for _, f := range forms {
+					if rest, ok := strings.CutPrefix(f, short); ok {
+						full = append(full, base+"е"+rest)
+					}
+				}
+				if len(full) > 0 && strings.HasPrefix(forms[0], short) {
+					forms = append(full, forms...)
+				} else if len(full) > 0 {
+					forms = append(append(forms[:1:1], full...), forms[1:]...)
+				}
+			}
 			out.Form, out.Variants = forms[0], forms[1:]
 			return out, nil
 		}
 	}
-	return Form{}, fmt.Errorf("%q has no such form", lemma)
+	return Form{}, fmt.Errorf("%q: %w", lemma, ErrNoForm)
 }
 
 // negativeWish makes барбайын from барба. The generator has no usable form
-// here, but the rule is regular: -йын after а, -йин after е, -йун after о,
+// here, but the rule is regular: -йын after а, -йин after е, -юн after о (болбоюн),
 // -йүн after ө.
 func negativeWish(stems []string) []string {
 	for _, s := range stems {
-		for vowel, end := range map[string]string{"а": "йын", "е": "йин", "о": "йун", "ө": "йүн"} {
+		for vowel, end := range wish {
 			if strings.HasSuffix(s, vowel) {
 				return []string{s + end}
 			}
@@ -188,11 +255,39 @@ func negativeWish(stems []string) []string {
 	return nil
 }
 
+var wish = map[string]string{"а": "йын", "е": "йин", "о": "юн", "ө": "йүн"}
+
+// negativePast makes барбадым from барба. The generator gives only барган
+// жокмун, but the rule is regular: the vowels of the ending follow the last one
+// of the stem. A form that the analyser does not accept is left out.
+func (m *Morphology) negativePast(stem, person string) []string {
+	ends := map[string][2]string{ // барбадыңар, келбедиңер, болбодуңар, көрбөдүңөр
+		"а": {"ы", "а"}, "е": {"и", "е"}, "о": {"у", "а"}, "ө": {"ү", "ө"},
+	}
+	var out []string
+	for _, s := range m.generate(stem + "<neg><imp><p2><sg>") {
+		for vowel, e := range ends {
+			if !strings.HasSuffix(s, vowel) {
+				continue
+			}
+			i := e[0]
+			end := map[string]string{
+				"1sg": "м", "2sg": "ң", "2sgp": "ң" + i + "з", "3sg": "", "1pl": "к",
+				"2pl": "ң" + e[1] + "р", "2plp": "ң" + i + "зд" + e[1] + "р", "3pl": "",
+			}[person]
+			if w := s + "д" + i + end; m.Known(w) {
+				out = append(out, w)
+			}
+		}
+	}
+	return out
+}
+
 // Conjugation generates a tense for all persons.
 func (m *Morphology) Conjugation(lemma, tense string, negative bool) ([]Form, error) {
 	var out []Form
 	var last error
-	for _, p := range Persons {
+	for _, p := range Persons() {
 		f, err := m.Verb(lemma, tense, p, negative)
 		if err != nil {
 			last = err
@@ -213,7 +308,11 @@ func (m *Morphology) IsNominal(lemma string) bool { return len(m.nominalStems(le
 func (m *Morphology) IsVerb(lemma string) bool { return len(m.verbStems(lemma)) > 0 }
 
 func (m *Morphology) generate(tags string) []string {
-	return m.generator.Lookup(tags)
+	// For a few abbreviations the generator gives its inner symbols (КРдA).
+	return slices.DeleteFunc(m.generator.Lookup(tags), func(form string) bool {
+		return strings.ContainsFunc(form, func(r rune) bool { return unicode.Is(unicode.Cyrillic, r) }) &&
+			strings.ContainsFunc(form, func(r rune) bool { return unicode.Is(unicode.Latin, r) })
+	})
 }
 
 // nominalStems returns "lemma<n>"-like beginnings for the word itself, nouns
@@ -221,7 +320,7 @@ func (m *Morphology) generate(tags string) []string {
 func (m *Morphology) nominalStems(word string) []string {
 	return m.stems(word, func(raw string, tags []string) (string, bool) {
 		stem, ok := strings.CutSuffix(raw, "<nom>")
-		if !ok || strings.Contains(stem, "<px") || strings.Contains(stem, "<pl>") && tags[0] != "prn" {
+		if !ok || tags[0] != "prn" && (strings.Contains(stem, "<px") || strings.Contains(stem, "<pl>")) {
 			return "", false
 		}
 		switch tags[0] {
@@ -263,7 +362,8 @@ func (m *Morphology) stems(word string, pick func(string, []string) (string, boo
 	}
 	rank := func(s string) int {
 		_, t := splitTags(s)
-		return len(t) + 10*b2i(t[0] == "adj" || t[0] == "num")
+		// ал is far more often "he" than any other noun that sounds the same.
+		return len(t) + 10*b2i(t[0] == "adj" || t[0] == "num") - 10*b2i(t[0] == "prn") - 10*b2i(slices.Contains(t, "pers"))
 	}
 	sort.SliceStable(out, func(i, j int) bool { return rank(out[i]) < rank(out[j]) })
 	return out

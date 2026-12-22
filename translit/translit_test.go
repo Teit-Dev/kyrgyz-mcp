@@ -59,6 +59,7 @@ func TestToLatin(t *testing.T) {
 func TestRoundTripWords(t *testing.T) {
 	words := strings.Fields(`Кыргызстан Бишкек Ысык-Көл Жалал-Абад айыл кыял жыйырма
 		кыйын быйыл аял коён үй уй ыйык суу тоо чөйчөк жаңы шаар эл эне мектеп китептерге
+		алынган белгиленген айтса кетсең жатсаңыз башчы жумушчу кечээ дээрлик кээ таблица алганга Кыргызстанга жеңе уятсыз касиет щётка Щербаков башчы
 		өлкө түндүк чач башкы аюу бою байыркы ШААР`)
 	for _, s := range []Scheme{BGN, Turkic} {
 		for _, w := range words {
@@ -112,4 +113,37 @@ func FuzzTranslit(f *testing.F) {
 			}
 		}
 	})
+}
+
+// A text in another scheme must not turn into nonsense, or worse.
+func TestOtherScheme(t *testing.T) {
+	for in, want := range map[string]string{
+		"Chuy": "Чуй", "Kyrgyzstan": "Кыргызстан", "Bishkek": "Бишкек", "jakshy": "жакшы", "Zhumush": "Жумуш",
+	} {
+		if r, _ := ToCyrillic(in, Turkic); r.Text != want || r.Foreign == 0 {
+			t.Errorf("%s: got %+v, want %s", in, r, want)
+		}
+	}
+	for in, want := range map[string]string{"Rahmat": "Рахмат", "zhakshy": "жакшы", "Çüy": "Чүй"} {
+		if r, _ := ToCyrillic(in, BGN); r.Text != want || r.Foreign == 0 {
+			t.Errorf("%s: got %+v, want %s", in, r, want)
+		}
+	}
+	for _, s := range []Scheme{BGN, Turkic} {
+		if r, _ := ToCyrillic(ToLatin("Жаңы үй, чоң шаар, хор, цирк, щётка, объект", s), s); r.Foreign != 0 {
+			t.Errorf("%s: %d foreign letters in its own text", s, r.Foreign)
+		}
+	}
+}
+
+func TestUnknownScheme(t *testing.T) {
+	if _, err := ToCyrillic("salam", "nope"); !errors.Is(err, ErrUnknownScheme) {
+		t.Errorf("got %v", err)
+	}
+	if r, err := ToCyrillic("salam", ""); err != nil || r.Text != "салам" {
+		t.Errorf("empty scheme: %+v, %v", r, err)
+	}
+	if Table("nope") != nil {
+		t.Error("want no table for an unknown scheme")
+	}
 }

@@ -15,8 +15,9 @@ type Rule string
 
 // Rules in the order they are applied.
 const (
-	Unicode    Rule = "unicode_nfc"
 	Invisible  Rule = "invisible"
+	Unicode    Rule = "unicode_nfc"
+	Stress     Rule = "stress_mark"
 	Variant    Rule = "variant_letter"
 	Homoglyph  Rule = "latin_lookalike"
 	Apostrophe Rule = "apostrophe"
@@ -54,19 +55,26 @@ var lookalikes = map[rune]rune{
 
 var (
 	spaces      = regexp.MustCompile(`[\t\p{Zs}]+`)
-	aroundBreak = regexp.MustCompile(` ?\n ?`)
+	aroundBreak = regexp.MustCompile(` *\n`)
 	beforePunct = regexp.MustCompile(` ([,.;:!?]+)( |\n|$)`)
+	gluedPunct  = regexp.MustCompile(`(\p{L}) ([,;!?])(\p{L})`)
+	indent      = regexp.MustCompile(`(?m)^[\t\p{Zs}]+`)
 )
 
 // Text cleans s. Purely Latin words and names with a Cyrillic ending, such as
 // "iPhoneго" or "HPге", are left alone.
 func Text(s string) Result {
 	var c collector
-
-	if n := norm.NFC.String(s); n != s {
-		c.add(Unicode, "", "")
-		s = n
+	for { // a correction may make room for another one; almost always one pass
+		t := c.pass(s)
+		if t == s {
+			return Result{t, c.list}
+		}
+		s = t
 	}
+}
+
+func (c *collector) pass(s string) string {
 
 	removed := 0
 	s = strings.Map(func(r rune) rune {
@@ -79,14 +87,29 @@ func Text(s string) Result {
 	}, s)
 	c.addN(Invisible, "", "", removed)
 
+	if n := norm.NFC.String(s); n != s {
+		c.add(Unicode, "", "")
+		s = n
+	}
+	s = c.stress(s)
+
 	s = c.words(s)
 	s = c.apostrophes(s)
 
 	t := strings.ReplaceAll(s, "\r\n", "\n")
-	t = spaces.ReplaceAllString(t, " ")
-	t = aroundBreak.ReplaceAllString(t, "\n")
-	for t = strings.TrimSpace(t); ; { // "a ! ?" needs more than one pass
-		u := strings.TrimSpace(beforePunct.ReplaceAllString(t, "$1$2"))
+	// Leading spaces are the structure of a list, they stay.
+	var b strings.Builder
+	for i, line := range strings.Split(t, "\n") {
+		if i > 0 {
+			b.WriteByte('\n')
+		}
+		lead := indent.FindString(line)
+		b.WriteString(lead)
+		b.WriteString(spaces.ReplaceAllString(line[len(lead):], " "))
+	}
+	t = trimLines(b.String())
+	for { // "a ! ?" needs more than one pass
+		u := trimLines(beforePunct.ReplaceAllString(gluedPunct.ReplaceAllString(t, "$1$2 $3"), "$1$2"))
 		if u == t {
 			break
 		}
@@ -95,10 +118,24 @@ func Text(s string) Result {
 	if t != s {
 		c.add(Space, "", "")
 	}
-	return Result{t, c.list}
+	return t
 }
 
-type collector struct{ list []Change }
+// trimLines keeps the indent of the first line when others are indented too.
+func trimLines(s string) string {
+	s = strings.TrimRight(aroundBreak.ReplaceAllString(s, "\n"), " \n")
+	s = strings.TrimLeft(s, "\n")
+	t := strings.TrimSpace(s)
+	if len(indent.FindAllString(s, 2)) == 2 {
+		return strings.TrimRightFunc(s, unicode.IsSpace)
+	}
+	return t
+}
+
+type collector struct {
+	list []Change
+	at   map[Change]int // place in the list, by the change without its count
+}
 
 func (c *collector) add(r Rule, before, after string) { c.addN(r, before, after, 1) }
 
@@ -106,14 +143,51 @@ func (c *collector) addN(r Rule, before, after string, n int) {
 	if n == 0 {
 		return
 	}
-	for i := range c.list {
-		if x := &c.list[i]; x.Rule == r && x.Before == before && x.After == after {
-			x.Count += n
-			return
-		}
+	k := Change{r, before, after, 0}
+	if i, ok := c.at[k]; ok {
+		c.list[i].Count += n
+		return
 	}
+	if c.at == nil {
+		c.at = map[Change]int{}
+	}
+	c.at[k] = len(c.list)
 	c.list = append(c.list, Change{r, before, after, n})
 }
+
+// stress removes the stress marks of dictionaries and textbooks: кита́п.
+func (c *collector) stress(s string) string {
+	t, n := StripStress(s)
+	c.addN(Stress, "", "", n)
+	return t
+}
+
+// StripStress removes accents over Cyrillic letters from a text in NFC and
+// returns their number.
+func StripStress(s string) (string, int) {
+	if !strings.ContainsAny(s, "\u0300\u0301ѐЀѝЍ") {
+		return s, 0
+	}
+	n := 0
+	var b strings.Builder
+	var last rune
+	for _, r := range s {
+		switch {
+		case (r == '\u0300' || r == '\u0301') && unicode.Is(unicode.Cyrillic, last):
+			n++
+			continue
+		case plain[r] != 0:
+			r = plain[r]
+			n++
+		}
+		b.WriteRune(r)
+		last = r
+	}
+	return b.String(), n
+}
+
+// Letters that Unicode composes with an accent.
+var plain = map[rune]rune{'ѐ': 'е', 'Ѐ': 'Е', 'ѝ': 'и', 'Ѝ': 'И'}
 
 // words fixes letters inside each run of letters.
 func (c *collector) words(s string) string {

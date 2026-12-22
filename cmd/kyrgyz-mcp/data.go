@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"log/slog"
 	"text/tabwriter"
 
 	"github.com/Teit-Dev/kyrgyz-mcp/internal/data"
@@ -91,21 +90,6 @@ func runData(ctx context.Context, args []string, stdout, stderr io.Writer) error
 		return nil
 	}
 	return fmt.Errorf("unknown action %q\n\n%s", action, dataUsage)
-}
-
-// installMissing downloads absent packages while the server is already running.
-// Tools that need them work as soon as they are in place.
-func installMissing(ctx context.Context, s *data.Store, log *slog.Logger) {
-	for _, p := range data.Packages {
-		if s.Installed(p) {
-			continue
-		}
-		if err := s.Install(ctx, p, ""); err != nil {
-			log.Warn("data package was not installed", "name", p.Name, "error", err)
-			continue
-		}
-		log.Info("data package installed", "name", p.Name, "license", p.License)
-	}
 }
 
 func choose(names []string) ([]data.Package, error) {

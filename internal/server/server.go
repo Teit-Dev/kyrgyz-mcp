@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"reflect"
 	"time"
 	"unicode/utf8"
 
@@ -46,7 +47,7 @@ func New(c Config) *mcp.Server {
 		c.Logger = slog.New(slog.DiscardHandler)
 	}
 	s := mcp.NewServer(&mcp.Implementation{
-		Name: "kyrgyz-mcp", Title: "Kyrgyz language tools", Version: c.Version,
+		Name: "kyrgyz-mcp", Title: "Kyrgyz MCP", Version: c.Version,
 		WebsiteURL: "https://github.com/Teit-Dev/kyrgyz-mcp",
 	}, &mcp.ServerOptions{Instructions: instructions})
 	if c.Data == nil {
@@ -66,7 +67,9 @@ type enums map[string][]any
 // applies to. Logs hold its length and the time taken, never the text itself.
 func add[In, Out any](s *mcp.Server, c Config, name, title, description string, e enums,
 	text func(In) string, run func(In) (Out, error)) {
-	schema, err := jsonschema.For[In](nil)
+	schema, err := jsonschema.For[In](&jsonschema.ForOptions{TypeSchemas: map[reflect.Type]*jsonschema.Schema{
+		reflect.TypeFor[numberText](): {Types: []string{"string", "number"}},
+	}})
 	if err != nil {
 		panic(fmt.Sprintf("%s: input schema: %v", name, err))
 	}

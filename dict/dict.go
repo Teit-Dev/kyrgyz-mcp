@@ -1,15 +1,18 @@
 // Package dict looks words up in a small Kyrgyz dictionary with translations
-// into Russian and English. The data come from Wiktionary (CC BY-SA 4.0) and
-// are distributed separately.
+// into Russian and English. The data come from Wiktionary and Wikipedia
+// (CC BY-SA 4.0) and are distributed separately.
 package dict
 
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"regexp"
 	"strings"
+
+	"golang.org/x/text/unicode/norm"
 )
 
 // Example is a sentence with a translation.
@@ -27,20 +30,25 @@ type Entry struct {
 	Examples []Example `json:"examples,omitempty"`
 }
 
-// Translation is a Russian word with its Kyrgyz translations for one sense.
+// Translation is a Russian or an English word with its Kyrgyz translations for
+// one sense.
 type Translation struct {
-	Russian string   `json:"ru"`
+	Russian string   `json:"ru,omitempty"`
+	English string   `json:"en,omitempty"`
 	POS     string   `json:"pos,omitempty"`
 	Sense   string   `json:"sense,omitempty"`
 	Kyrgyz  []string `json:"ky"`
+	Source  string   `json:"source,omitempty" jsonschema:"wikipedia: article titles; teit.dev: added by the project; otherwise Wiktionary"`
 }
 
-// Dictionary is an in-memory dictionary, safe for concurrent use.
+// Dictionary is an in-memory dictionary, safe for concurrent use. The results
+// share its memory: treat them as read-only.
 type Dictionary struct {
 	entries []Entry
 	byWord  map[string][]int            // Kyrgyz word
 	byGloss map[string]map[string][]int // language, then word of the gloss
 	russian map[string][]Translation    // Russian word
+	english map[string][]Translation    // English word
 	kyrgyz  map[string][]Translation    // Kyrgyz word
 }
 
@@ -50,6 +58,7 @@ func Read(entries, translations io.Reader) (*Dictionary, error) {
 		byWord:  map[string][]int{},
 		byGloss: map[string]map[string][]int{"ru": {}, "en": {}},
 		russian: map[string][]Translation{},
+		english: map[string][]Translation{},
 		kyrgyz:  map[string][]Translation{},
 	}
 	err := lines(entries, func(b []byte) error {
@@ -84,8 +93,16 @@ func Read(entries, translations io.Reader) (*Dictionary, error) {
 		if err := json.Unmarshal(b, &t); err != nil {
 			return err
 		}
-		k := key(t.Russian)
-		d.russian[k] = append(d.russian[k], t)
+		switch {
+		case t.Russian != "":
+			k := key(t.Russian)
+			d.russian[k] = append(d.russian[k], t)
+		case t.English != "":
+			k := key(t.English)
+			d.english[k] = append(d.english[k], t)
+		default:
+			return errors.New("a translation without a source word")
+		}
 		for _, w := range t.Kyrgyz {
 			k := key(w)
 			d.kyrgyz[k] = append(d.kyrgyz[k], t)
@@ -110,7 +127,7 @@ func lines(r io.Reader, f func([]byte) error) error {
 }
 
 func key(w string) string {
-	return strings.ReplaceAll(strings.ToLower(strings.TrimSpace(w)), "ё", "е")
+	return strings.ReplaceAll(strings.ToLower(norm.NFC.String(strings.TrimSpace(w))), "ё", "е")
 }
 
 var (
@@ -132,7 +149,8 @@ func glossWords(g string) []string {
 	return out
 }
 
-// Kyrgyz finds a Kyrgyz word: its entries, and the Russian words it translates.
+// Kyrgyz finds a Kyrgyz word: its entries, and the Russian and English
+// words it translates.
 func (d *Dictionary) Kyrgyz(word string) ([]Entry, []Translation) {
 	return d.pick(d.byWord[key(word)]), d.kyrgyz[key(word)]
 }
@@ -143,8 +161,9 @@ func (d *Dictionary) Russian(word string) ([]Entry, []Translation) {
 }
 
 // English finds Kyrgyz equivalents of an English word.
-func (d *Dictionary) English(word string) []Entry {
-	return d.pick(d.byGloss["en"][strings.TrimPrefix(key(word), "to ")])
+func (d *Dictionary) English(word string) ([]Entry, []Translation) {
+	k := strings.TrimPrefix(key(word), "to ")
+	return d.pick(d.byGloss["en"][k]), d.english[k]
 }
 
 func (d *Dictionary) pick(at []int) []Entry {

@@ -24,16 +24,24 @@ Optional data packages
 They are not part of the source code or of the binaries. The user installs them
 separately; their sources are on the "data" branch.
 - morphology: Apertium Kyrgyz, GPL-3.0,
-  https://github.com/apertium/apertium-kir
+  https://github.com/apertium/apertium-kir, with words added by the project
 - dictionary: English and Russian Wiktionary, CC BY-SA 4.0, extracted by
-  https://kaikki.org with Wiktextract
+  https://kaikki.org with Wiktextract, and article titles of the Kyrgyz
+  Wikipedia, CC BY-SA 4.0
 
 Used only to measure quality, not included: UD Kyrgyz-KTMU and
 UD Kyrgyz-TueCL (CC BY-SA 4.0).
+
+Website (site/)
+---------------
+- Inter font, SIL Open Font License 1.1, https://rsms.me/inter/
+- The built site also serves the "morphology" data package to the demo.
+- The logo of TEIT DEV and the pictures with it, also those in docs/ and
+  packaging/icon.png, are not under the Apache License.
 
 Go dependencies
 ---------------
 - github.com/modelcontextprotocol/go-sdk   Apache-2.0 / MIT
 - github.com/google/jsonschema-go          MIT
 - golang.org/x/text, golang.org/x/time     BSD-3-Clause
-Their transitive dependencies are listed in go.sum.
+All of them, with the Go standard library, are in THIRD_PARTY_LICENSES.

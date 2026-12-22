@@ -22,6 +22,9 @@ const (
 	// Unsure means the word is not in the morphology data, but it is used in
 	// real texts, looks like a name, or resembles no known word.
 	Unsure Status = "unsure"
+	// Context means the word exists, but another word that differs only in ө, ү,
+	// ң is far more frequent: учун and үчүн, жаны and жаңы. The sentence decides.
+	Context Status = "context"
 )
 
 // Reason tells what a suggestion changes.
@@ -29,29 +32,30 @@ type Reason string
 
 // Reasons.
 const (
-	SpecialLetter Reason = "ө, ү or ң typed as о, у or н, or the reverse"
-	LatinLetter   Reason = "letters of another alphabet"
-	Missing       Reason = "missing letter"
-	Extra         Reason = "extra letter"
-	Wrong         Reason = "wrong letter"
-	Swapped       Reason = "swapped letters"
+	SpecialLetter Reason = "special_letter" // ө, ү, ң typed as о, у, н, or the reverse
+	OtherAlphabet Reason = "other_alphabet" // a Latin or a variant letter
+	Missing       Reason = "missing_letter"
+	Extra         Reason = "extra_letter"
+	Wrong         Reason = "wrong_letter"
+	Swapped       Reason = "swapped_letters"
 )
 
 // Suggestion is a possible correction.
 type Suggestion struct {
 	Word   string `json:"word"`
-	Reason Reason `json:"reason"`
+	Reason Reason `json:"reason" jsonschema:"special_letter: ө, ү, ң typed as о, у, н or the reverse; other_alphabet, missing_letter, extra_letter, wrong_letter, swapped_letters"`
 }
 
-// Issue is a word that needs attention.
+// Issue is a word that needs attention, with all its places in the text.
 type Issue struct {
 	Word        string       `json:"word"`
-	Offset      int          `json:"offset" jsonschema:"0-based character offset in the text after NFC"`
-	Status      Status       `json:"status" jsonschema:"error, or unsure when the word may be correct"`
+	Offsets     []int        `json:"offsets" jsonschema:"0-based character offsets in the text after NFC"`
+	Status      Status       `json:"status" jsonschema:"error; unsure when the word may be correct; context when the word exists but a much more frequent one differs only in ө, ү, ң"`
 	Suggestions []Suggestion `json:"suggestions,omitempty"`
 }
 
-// Checker checks words against a morphology and a frequency list.
+// Checker checks words against a morphology and a frequency list. Both
+// functions must be set and safe for concurrent use.
 type Checker struct {
 	Known func(word string) bool // the word can be analysed
 	Rank  func(word string) int  // place in the frequency list, 0 if absent
@@ -62,18 +66,20 @@ const (
 	// A word outside the morphology is trusted as a suggestion only when it is
 	// this frequent.
 	trustedRank = 20_000
-	maxLength   = 40
+	// Longer words get no suggestions, and one text gets suggestions for so many
+	// different words: the search is the only slow part.
+	maxLength    = 25
+	maxSuggested = 150
+	contextRank  = 1000 // more frequent words are never in doubt
+	contextTimes = 6    // how much more frequent the other word must be
 )
 
 // Check returns the words of the text that are wrong or unknown, and the
 // number of words checked. Latin words, numbers and abbreviations are skipped.
 func (c Checker) Check(text string, maxSuggestions int) (issues []Issue, words int) {
 	rs := []rune(norm.NFC.String(text))
-	type verdict struct {
-		status Status
-		list   []Suggestion
-	}
-	cache := map[string]verdict{}
+	seen := map[string]int{} // place in issues, or -1 for a good word
+	suggested := 0
 	sentence := true // the next word starts a sentence
 	for i := 0; i < len(rs); {
 		if !unicode.IsLetter(rs[i]) {
@@ -84,7 +90,7 @@ func (c Checker) Check(text string, maxSuggestions int) (issues []Issue, words i
 			continue
 		}
 		j := i
-		for j < len(rs) && (unicode.IsLetter(rs[j]) || rs[j] == '-' && j+1 < len(rs) && unicode.IsLetter(rs[j+1])) {
+		for j < len(rs) && (unicode.IsLetter(rs[j]) || unicode.Is(unicode.Mn, rs[j]) || rs[j] == '-' && j+1 < len(rs) && unicode.IsLetter(rs[j+1])) {
 			j++
 		}
 		word := string(rs[i:j])
@@ -98,13 +104,22 @@ func (c Checker) Check(text string, maxSuggestions int) (issues []Issue, words i
 			if name {
 				key += "\x00"
 			}
-			v, ok := cache[key]
+			at, ok := seen[key]
 			if !ok {
-				v.status, v.list = c.word(word, name, maxSuggestions)
-				cache[key] = v
+				plain, _ := normalize.StripStress(word)
+				status, list, slow := c.word(plain, name, maxSuggestions, suggested < maxSuggested)
+				if slow {
+					suggested++
+				}
+				at = -1
+				if status != "" {
+					at = len(issues)
+					issues = append(issues, Issue{Word: word, Status: status, Suggestions: list})
+				}
+				seen[key] = at
 			}
-			if v.status != "" {
-				issues = append(issues, Issue{word, i, v.status, v.list})
+			if at >= 0 {
+				issues[at].Offsets = append(issues[at].Offsets, i)
 			}
 		}
 		i = j
@@ -146,25 +161,57 @@ func (c Checker) known(w string) bool {
 	return true
 }
 
-func (c Checker) word(w string, name bool, limit int) (Status, []Suggestion) {
+// word judges one word. slow is true when suggestions were searched for, which
+// happens only if search is true.
+func (c Checker) word(w string, name bool, limit int, search bool) (status Status, list []Suggestion, slow bool) {
 	if fixed := normalize.Text(w).Text; fixed != w {
-		return Error, []Suggestion{{fixed, LatinLetter}}
+		return Error, []Suggestion{{fixed, OtherAlphabet}}, false
 	}
 	if c.known(w) {
-		return "", nil
+		if other := c.other(w); other != "" && !name {
+			return Context, []Suggestion{{sameCase(w, other), SpecialLetter}}, false
+		}
+		return "", nil, false
 	}
-	if utf8.RuneCountInString(w) > maxLength {
-		return Unsure, nil
+	if !search || utf8.RuneCountInString(w) > maxLength {
+		return Unsure, nil, false
 	}
 	list, letters := c.suggest(w, limit)
 	switch {
 	case letters:
 		// "чон" is common on the web, but чоң is a known word and more common.
-		return Error, list
+		return Error, list, true
 	case name, c.Rank(w) > 0, len(list) == 0:
-		return Unsure, list
+		return Unsure, list, true
 	}
-	return Error, list
+	return Error, list, true
+}
+
+// other returns a word that the known word w was probably meant to be.
+func (c Checker) other(w string) string {
+	low := strings.ToLower(w)
+	own := c.Rank(low)
+	if own > 0 && own < contextRank {
+		return ""
+	}
+	most := 3000
+	if r, _ := utf8.DecodeRuneInString(w); unicode.IsUpper(r) {
+		most = 300 // Дениз at the start of a sentence is a name, Жаны is not
+	}
+	best, at := "", 0
+	for _, s := range swapSpecial(low) {
+		// The mistake goes one way: о for ө, because keyboards lack ө.
+		if back(low, s) {
+			continue
+		}
+		if r := c.Rank(s); r > 0 && (at == 0 || r < at) && c.known(s) {
+			best, at = s, r
+		}
+	}
+	if at == 0 || at > most || own > 0 && own < contextTimes*at {
+		return ""
+	}
+	return best
 }
 
 type candidate struct {
@@ -198,7 +245,11 @@ func (c Checker) suggest(w string, limit int) (list []Suggestion, letters bool) 
 		try(s, SpecialLetter, 0)
 	}
 	rs := []rune(low)
+	short := len(rs) <= 2 // anything is one letter away from a short word
 	for i := range rs {
+		if short {
+			break
+		}
 		if i+1 < len(rs) && rs[i] != rs[i+1] {
 			s := append([]rune(nil), rs...)
 			s[i], s[i+1] = s[i+1], s[i]
@@ -220,6 +271,8 @@ func (c Checker) suggest(w string, limit int) (list []Suggestion, letters bool) 
 			cost := 1.7
 			if i > 0 && rs[i-1] == r {
 				cost = 1.2 // суу typed as су
+			} else if short {
+				continue
 			}
 			try(string(rs[:i])+string(r)+string(rs[i:]), Missing, cost)
 		}
@@ -268,6 +321,17 @@ func swapSpecial(low string) []string {
 		out = append(out, string(s))
 	}
 	return out
+}
+
+// back reports whether b has о, у or н where a has ө, ү or ң.
+func back(a, b string) bool {
+	x, y := []rune(a), []rune(b)
+	for i := range x {
+		if x[i] != y[i] && strings.ContainsRune("өүң", x[i]) {
+			return true
+		}
+	}
+	return false
 }
 
 // Restore returns the word with ө, ү, ң put back when the word is unknown and

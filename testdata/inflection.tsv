@@ -222,7 +222,7 @@
 баруу	verb	imperative	1pl		баралы
 баруу	verb	imperative	2pl		баргыла
 баруу	verb	imperative	2plp		барыңыздар
-баруу	verb	imperative	3pl		барсын
+баруу	verb	imperative	3pl		барышсын
 баруу	verb	imperative	1sg	negative	барбайын
 баруу	verb	imperative	2sg	negative	барба
 баруу	verb	imperative	2sgp	negative	барбаңыз
@@ -230,7 +230,7 @@
 баруу	verb	imperative	1pl	negative	барбайлы
 баруу	verb	imperative	2pl	negative	барбагыла
 баруу	verb	imperative	2plp	negative	барбаңыздар
-баруу	verb	imperative	3pl	negative	барбасын
+баруу	verb	imperative	3pl	negative	барышпасын
 көрүү	verb	present	1sg		көрөм
 көрүү	verb	present	2sg		көрөсүң
 көрүү	verb	present	2sgp		көрөсүз
@@ -270,7 +270,7 @@
 көрүү	verb	imperative	1pl		көрөлү
 көрүү	verb	imperative	2pl		көргүлө
 көрүү	verb	imperative	2plp		көрүңүздөр
-көрүү	verb	imperative	3pl		көрсүн
+көрүү	verb	imperative	3pl		көрүшсүн
 көрүү	verb	imperative	1sg	negative	көрбөйүн
 көрүү	verb	imperative	2sg	negative	көрбө
 көрүү	verb	imperative	2sgp	negative	көрбөңүз
@@ -278,4 +278,19 @@
 көрүү	verb	imperative	1pl	negative	көрбөйлү
 көрүү	verb	imperative	2pl	negative	көрбөгүлө
 көрүү	verb	imperative	2plp	negative	көрбөңүздөр
-көрүү	verb	imperative	3pl	negative	көрбөсүн
+көрүү	verb	imperative	3pl	negative	көрүшпөсүн
+факт	noun	plural	nominative		фактылар
+факт	noun	singular	dative		фактыга
+пункт	noun	plural	nominative		пункттар
+продукт	noun	plural	nominative		продуктулар
+объект	noun	plural	nominative		объектилер
+болуу	verb	imperative	1sg	negative	болбоюн
+кеңейүү	verb	present	3sg		кеңейет
+ал	noun	singular	dative		ага
+ал	noun	singular	genitive		анын
+убакыт	noun	singular	nominative	3	убактысы
+спектакль	noun	plural	nominative		спектаклдер
+спектакль	noun	singular	nominative	3	спектакли
+КР	noun	singular	locative		КРда
+спектакль	noun	singular	dative	3	спектаклине
+спектакль	noun	singular	nominative	1pl	спектаклибиз

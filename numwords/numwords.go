@@ -15,6 +15,9 @@ const Max = 999_999_999_999_999
 var (
 	ErrRange  = errors.New("number is out of range: at most 999 999 999 999 999 is supported")
 	ErrSyntax = errors.New("not a number: expected digits with an optional minus sign and decimal part")
+	// ErrAmbiguous: "1,500" is one and a half in one country and one thousand
+	// five hundred in another. In a contract the difference is too big to guess.
+	ErrAmbiguous = errors.New("three digits after a comma or a dot may be thousands or decimals: write 1500 or 1 500 for thousands, 1.5 or 1.5000 for decimals")
 )
 
 // Options changes the wording. The zero value is the full form used in
@@ -122,7 +125,8 @@ type Decimal struct {
 }
 
 // ParseDecimal reads "1500", "-7", "1 500,25" or "1500.25". Spaces group
-// digits; both a comma and a dot separate the fraction.
+// digits; both a comma and a dot separate the fraction. "1,500" gives
+// ErrAmbiguous.
 func ParseDecimal(s string) (Decimal, error) {
 	var d Decimal
 	s = strings.TrimSpace(s)
@@ -138,6 +142,9 @@ func ParseDecimal(s string) (Decimal, error) {
 		if d.Frac == "" || !digits(d.Frac) {
 			return Decimal{}, ErrSyntax
 		}
+	}
+	if len(d.Frac) == 3 && len(whole) <= 3 && strings.Trim(whole, "0") != "" {
+		return Decimal{}, ErrAmbiguous
 	}
 	groups := strings.FieldsFunc(whole, func(r rune) bool { return r == ' ' || r == '\u00a0' || r == '\u202f' })
 	for i, g := range groups {
@@ -179,6 +186,9 @@ var fractions = []string{"", "ондон", "жүздөн", "миңден"}
 // Spell spells a decimal number: "3,5" is "үч бүтүн ондон беш".
 // At most three decimal places are supported.
 func (d Decimal) Spell(o Options) (string, error) {
+	if !d.valid() {
+		return "", ErrSyntax
+	}
 	s, err := Cardinal(d.Int, o)
 	if err != nil {
 		return "", err
@@ -197,6 +207,9 @@ func (d Decimal) Spell(o Options) (string, error) {
 // Money spells an amount in som and tyiyn. Tyiyn are named only when the
 // input has a decimal part: "1500" has none, "1500.00" has "нөл тыйын".
 func (d Decimal) Money(o Options) (string, error) {
+	if !d.valid() {
+		return "", ErrSyntax
+	}
 	som, err := Cardinal(d.Int, o)
 	if err != nil {
 		return "", err
@@ -212,6 +225,9 @@ func (d Decimal) Money(o Options) (string, error) {
 	t, _ := Cardinal(n, o)
 	return s + " " + t + " тыйын", nil
 }
+
+// valid guards against a Decimal that was not made by ParseDecimal.
+func (d Decimal) valid() bool { return d.Int >= 0 && (d.Frac == "" || digits(d.Frac)) }
 
 func (d Decimal) sign() string {
 	if d.Negative {
