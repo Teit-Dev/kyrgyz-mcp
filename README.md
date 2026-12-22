@@ -82,7 +82,7 @@ l := translit.ToLatin("Ысык-Көл", translit.BGN)       // Ysyk-Köl
 
 ## Contributing
 
-Corrections from native speakers matter most. Expected results are plain tables in [`testdata/`](testdata): change a line there and open a pull request, no Go needed. Branch from `develop`, one feature per branch, and run `go vet ./... && go test ./...`.
+Corrections from native speakers matter most. Expected results are plain tables in [`testdata/`](testdata): change a line there and open a pull request, no Go needed. Branch from `main`, one feature per branch, and run `go vet ./... && go test ./...`.
 
 ## License
 
