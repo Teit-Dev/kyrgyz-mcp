@@ -1,12 +1,13 @@
 # Publishes a finished release to the official MCP registry as dev.teit/kyrgyz.
 # Started by hand. It needs a TXT record on teit.dev and the secret
-# MCP_PRIVATE_KEY in the environment "mcp-registry".
+# MCP_PRIVATE_KEY in the environment "mcp-registry". Make both once with
+# "go run ./packaging/registrykey".
 name: publish to the MCP registry
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag, for example v1.0.0-beta.1
+        description: Release tag, for example v1.0.0
         required: true
 permissions:
   contents: read
